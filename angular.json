@@ -7,7 +7,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "my-app": {
+    "dashboard-test": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -46,7 +46,8 @@
                   "maximumError": "8kB"
                 }
               ],
-              "outputHashing": "all"
+              "outputHashing": "all",
+              "baseHref": "/dashboard-test"
             },
             "development": {
               "optimization": false,
@@ -60,10 +61,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "my-app:build:production"
+              "buildTarget": "dashboard-test:build:production"
             },
             "development": {
-              "buildTarget": "my-app:build:development"
+              "buildTarget": "dashboard-test:build:development"
             }
           },
           "defaultConfiguration": "development"
