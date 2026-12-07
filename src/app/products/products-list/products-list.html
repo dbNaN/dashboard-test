@@ -1,0 +1,41 @@
+<section class="products-list card" aria-labelledby="products-list">
+  <div class="products-list-heading">
+    <h2 id="products-list">Prodotti</h2>
+    <div class="layout-switch" role="group" aria-label="Layout prodotti">
+      <button type="button" [attr.aria-pressed]="isLayoutPanel()" (click)="setLayout('panel')">
+        <span aria-hidden="true"></span> Lista
+      </button>
+      <button type="button" [attr.aria-pressed]="!isLayoutPanel()" (click)="setLayout('grid')">
+        <span aria-hidden="true"></span> Griglia
+      </button>
+    </div>
+  </div>
+
+  <ul class="products" [class.grid]="!isLayoutPanel()" aria-label="Elenco prodotti">
+    @for (product of products(); track product.id) {
+      <li class="product">
+        <div class="product-body">
+          <span class="category" [attr.data-category]="product.data.category">{{
+            product.data.category
+          }}</span>
+          <h3>
+            <button type="button" class="product-title" (click)="selectedProduct.emit(product.id)">
+              {{ product.data.title }}
+            </button>
+          </h3>
+          <p>{{ product.data.description }}</p>
+        </div>
+        <button
+          class="remove"
+          type="button"
+          [attr.aria-label]="'Elimina ' + product.data.title"
+          (click)="remove(product.id)"
+        >
+          Elimina
+        </button>
+      </li>
+    } @empty {
+      <li class="empty">Il catalogo è vuoto.</li>
+    }
+  </ul>
+</section>

@@ -1,0 +1,13 @@
+.grafico {
+  display: grid;
+  gap: 1rem;
+  padding: 1.2rem;
+
+  h2 {
+    font-weight: 650;
+  }
+
+  p {
+    color: var(--muted);
+  }
+}

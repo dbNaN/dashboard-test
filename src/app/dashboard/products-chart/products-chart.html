@@ -1,0 +1,15 @@
+<section class="card grafico" aria-label="Prodotti per categoria">
+  <h2>Prodotti per categoria</h2>
+  @if (products()?.length) {
+    <canvas
+      baseChart
+      [type]="'pie'"
+      [data]="chartData()"
+      [options]="options"
+      role="img"
+      [attr.aria-label]="chartLabel()"
+    ></canvas>
+  } @else {
+    <p>Nessun prodotto da mostrare nel grafico.</p>
+  }
+</section>

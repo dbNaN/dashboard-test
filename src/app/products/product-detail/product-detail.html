@@ -1,0 +1,27 @@
+<div class="product-details">
+  @if (product(); as product) {
+    <p>{{ product.data.description }}</p>
+    <dl class="details">
+      <div>
+        <dt>Prezzo</dt>
+        <dd>{{ product.data.price }}</dd>
+      </div>
+      <div>
+        <dt>Categoria</dt>
+        <dd>{{ product.data.category }}</dd>
+      </div>
+      <div>
+        <dt>Dipendente</dt>
+        <dd>{{ product.data.employee }}</dd>
+      </div>
+    </dl>
+    <h3>Recensioni</h3>
+    <ul class="reviews">
+      @for (review of product.data.reviews; track $index) {
+        <li>{{ review }}</li>
+      } @empty {
+        <li>Nessuna recensione.</li>
+      }
+    </ul>
+  }
+</div>

@@ -1,0 +1,135 @@
+.products-list {
+  .empty {
+    padding: 1rem 1.35rem 1.35rem;
+    color: var(--muted);
+  }
+
+  .products {
+    .product {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8rem;
+      padding: 1rem 1.35rem;
+      border-top: 1px solid var(--border);
+
+      p {
+        color: var(--muted);
+        font-size: 0.88rem;
+        overflow-wrap: anywhere;
+      }
+    }
+
+    .product-body {
+      min-width: 0;
+    }
+
+    .category {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 650;
+      border-radius: 1rem;
+      padding: 0.18rem 0.52rem;
+      margin-bottom: 0.35rem;
+      background: var(--accent-soft);
+      color: #513091;
+    }
+
+    .product-title {
+      border: 0;
+      padding: 0;
+      background: transparent;
+      text-align: left;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+      margin-bottom: 0.18rem;
+    }
+
+    .product-title:hover {
+      color: var(--accent);
+      background: transparent;
+      text-decoration: underline;
+    }
+
+    .product-end {
+      display: grid;
+      justify-items: end;
+      gap: 0.26rem;
+      white-space: nowrap;
+    }
+
+    .remove {
+      color: var(--danger);
+      background: transparent;
+      border-color: transparent;
+      font-size: 0.82rem;
+      padding: 0.23rem 0.45rem;
+      margin-right: -0.45rem;
+    }
+
+    .remove:hover {
+      background: #fbedf0;
+    }
+
+    &.grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+      gap: 0.75rem;
+      padding: 0 1.15rem 1.15rem;
+
+      .product {
+        flex-direction: column;
+        align-items: stretch;
+        border: 1px solid var(--border);
+        border-radius: 0.7rem;
+        padding: 0.95rem;
+      }
+
+      .product-end {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+  }
+
+  .products-list-heading {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.2rem 1.35rem;
+
+    h2 {
+      font-weight: 650;
+    }
+  }
+
+  .layout-switch {
+    display: flex;
+    gap: 0.2rem;
+    background: #f3f0f7;
+    padding: 0.23rem;
+    border-radius: 0.65rem;
+
+    button {
+      background: transparent;
+      border: 0;
+      font-size: 0.875rem;
+      padding: 0.45rem 0.65rem;
+
+      &:hover {
+        background: #e7e0f2;
+      }
+
+      &[aria-pressed='true'] {
+        color: var(--accent);
+        background: var(--surface);
+        box-shadow: 0 1px 3px #33224620;
+        font-weight: 650;
+        border-radius: 0.4rem;
+      }
+    }
+  }
+}

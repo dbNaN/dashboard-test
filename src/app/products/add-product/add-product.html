@@ -1,0 +1,35 @@
+<form novalidate (submit)="onSubmit($event)">
+  <div class="fields">
+    <label class="wide">
+      Titolo
+      <input [formField]="productForm.title" />
+    </label>
+    <label class="wide">
+      Descrizione
+      <textarea [formField]="productForm.description" rows="3"></textarea>
+    </label>
+    <label>
+      Prezzo (€)
+      <input type="number" step="any" [formField]="productForm.price" />
+    </label>
+    <label class="wide">
+      Categoria
+      <input [formField]="productForm.category" />
+    </label>
+    <label class="wide">
+      Dipendente
+      <select [formField]="productForm.employee">
+        <option value="">Seleziona un dipendente</option>
+        @for (employee of employees(); track employee) {
+          <option [value]="employee">{{ employee }}</option>
+        }
+      </select>
+    </label>
+  </div>
+  @if (productForm().invalid() && productForm().touched()) {
+    <p class="error" role="alert">Completa i campi obbligatori e inserisci un prezzo valido.</p>
+  }
+  <footer class="dialog-actions">
+    <button class="primary" type="submit">Salva prodotto</button>
+  </footer>
+</form>

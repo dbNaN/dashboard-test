@@ -1,0 +1,9 @@
+<div class="remove-product">
+  <p>
+    Vuoi eliminare <strong>{{ product().data.title }}</strong> dal catalogo?
+  </p>
+  <footer class="dialog-actions">
+    <button type="button" (click)="cancel()">Annulla</button>
+    <button type="button" (click)="confirm(product().id)">Elimina prodotto</button>
+  </footer>
+</div>

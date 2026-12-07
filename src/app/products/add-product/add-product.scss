@@ -1,0 +1,35 @@
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+.fields .wide {
+  grid-column: 1 / -1;
+}
+.fields label {
+  display: block;
+  font-size: 0.89rem;
+  font-weight: 650;
+}
+.fields input,
+.fields textarea,
+.fields select {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 0.28rem;
+  padding: 0.55rem;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid #c9c0d4;
+  border-radius: 0.45rem;
+}
+.fields textarea {
+  resize: vertical;
+}
+.error {
+  margin-top: 0.8rem;
+  color: var(--danger);
+}
+.fields .ng-invalid.ng-touched {
+  border-color: var(--danger);
+}
