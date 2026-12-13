@@ -1,0 +1,5 @@
+@if (toast$ | async; as toast) {
+  <div class="toast" [ngClass]="toast.type">
+    {{ toast.text }}
+  </div>
+}

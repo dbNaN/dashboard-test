@@ -1,6 +1,9 @@
 import { Component, DestroyRef, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { form, FormField, min, required } from '@angular/forms/signals';
+import { ToastErrorMessage, ToastSuccessMessage } from '../../core/constants/constants';
+import { LoaderService } from '../../shared/loader.service';
+import { ToastService } from '../../shared/toast.service';
 import { StoreService } from '../store.service';
 
 @Component({
@@ -12,9 +15,12 @@ import { StoreService } from '../store.service';
 })
 export class AddProduct {
   destroyRef = inject(DestroyRef);
+  toastService = inject(ToastService);
   storeService = inject(StoreService);
+  loaderService = inject(LoaderService);
   employees = input.required<readonly string[]>();
   saved = output<void>();
+  loading = signal<boolean>(false);
 
   private initialProduct: any = {
     title: '',
@@ -22,7 +28,7 @@ export class AddProduct {
     price: null,
     employee: '',
     description: '',
-    reviews: ['test'],
+    reviews: [''],
   };
   private product = signal({ ...this.initialProduct });
 
@@ -33,20 +39,33 @@ export class AddProduct {
     min(path.price, 0);
     required(path.employee);
     required(path.description);
+    required(path.reviews);
   });
 
   protected onSubmit(event: Event): void {
+    this.loading.set(true);
     event.preventDefault();
     this.productForm().markAsTouched();
+    if (!this.productForm().valid()) {
+      this.loading.set(false);
+      return;
+    }
 
     this.storeService
       .createProduct(this.product())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: () => this.saved.emit(),
-        error: (err) => {
-          if (err.status === 200) this.saved.emit();
+        next: () => {
+          this.toastService.show(ToastSuccessMessage, 'success');
+          this.saved.emit();
         },
+        error: (err) => {
+          if (err.status === 200) {
+            this.toastService.show(ToastSuccessMessage, 'success');
+            this.saved.emit();
+          } else this.toastService.show(ToastErrorMessage, 'error');
+        },
+        complete: () => this.loading.set(false),
       });
   }
 
