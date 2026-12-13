@@ -165,3 +165,30 @@ app-modal .dialog-actions {
   gap: 0.55rem;
   margin-top: 1.15rem;
 }
+
+button {
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.65rem;
+  padding: 0.6rem 0.85rem;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--surface);
+  }
+}
+
+.primary:hover {
+  background: var(--accent);
+}
+
+.danger {
+  background: var(--danger);
+  color: #fff;
+  font-weight: 650;
+
+  &:hover {
+    background: #832237;
+  }
+}

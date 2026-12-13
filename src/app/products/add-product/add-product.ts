@@ -22,7 +22,7 @@ export class AddProduct {
     price: null,
     employee: '',
     description: '',
-    reviews: [],
+    reviews: ['test'],
   };
   private product = signal({ ...this.initialProduct });
 
@@ -43,10 +43,10 @@ export class AddProduct {
       .createProduct(this.product())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (data) => {
-          this.saved.emit();
+        next: () => this.saved.emit(),
+        error: (err) => {
+          if (err.status === 200) this.saved.emit();
         },
-        error: (err) => console.log(err),
       });
   }
 

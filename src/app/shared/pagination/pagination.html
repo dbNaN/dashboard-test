@@ -1,0 +1,11 @@
+<nav class="pagination" aria-label="Paginazione prodotti">
+  <button type="button" [disabled]="previousDisabled()" (click)="pageChange.emit(page() - 1)">
+    Indietro
+  </button>
+
+  <span>Pagina {{ page() }} di {{ totalPages() }}</span>
+
+  <button type="button" [disabled]="nextDisabled()" (click)="pageChange.emit(page() + 1)">
+    Avanti
+  </button>
+</nav>
