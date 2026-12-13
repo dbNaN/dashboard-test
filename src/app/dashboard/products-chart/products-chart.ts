@@ -10,7 +10,7 @@ import type { Product } from '../../core/models/product';
   templateUrl: './products-chart.html',
 })
 export class ProductsChart {
-  products = input.required<Product[]>();
+  products = input.required<readonly Product[]>();
 
   counts = computed(() => {
     const totals = new Map<string, number>();
