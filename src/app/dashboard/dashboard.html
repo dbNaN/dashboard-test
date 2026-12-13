@@ -1,29 +1,29 @@
 <main class="main-dashboard">
   <header class="page-heading">
-    <h1>Catalogo prodotti · {{ store()?.name }}</h1>
+    <h1>Catalogo prodotti · {{ catalog.store()?.name }}</h1>
     <button class="primary" type="button" (click)="addModal.open()">
       <span aria-hidden="true">+</span> Aggiungi prodotto
     </button>
   </header>
   <div class="dashboard">
     <app-products-list
-      [products]="products()?.list"
+      [products]="catalog.products()"
       (selectedProduct)="openProductDetailsModal($event, detailModal)"
       (removeProduct)="openRemoveProductModal($event, removeModal)"
     />
-    <app-products-chart [products]="products()?.list" />
+    <app-products-chart [products]="catalog.products()" />
     <app-pagination
-      [page]="page()"
-      [total]="total()"
-      [pageSize]="pageSize"
-      [loading]="loading()"
-      (pageChange)="loadPage($event)"
+      [page]="catalog.page()"
+      [total]="catalog.total()"
+      [pageSize]="catalog.pageSize"
+      [loading]="catalog.loading()"
+      (pageChange)="catalog.loadPage($event)"
     />
   </div>
 </main>
 <app-modal
   #detailModal
-  [title]="detailProduct()?.data.title ?? 'Dettaglio prodotto'"
+  [title]="detailProduct()?.data?.title ?? 'Dettaglio prodotto'"
   (closed)="reset()"
 >
   @if (detailProduct(); as product) {
@@ -31,14 +31,18 @@
   }
 </app-modal>
 <app-modal #addModal title="Aggiungi prodotto" (closed)="addProduct.resetForm()">
-  <app-add-product #addProduct [employees]="employees()" (saved)="addNewProduct(addModal)" />
+  <app-add-product
+    #addProduct
+    [employees]="catalog.employees()"
+    (saved)="closeAndReloadCatalog(addModal)"
+  />
 </app-modal>
 <app-modal #removeModal title="Elimina prodotto" (closed)="reset()">
   @if (removalProduct(); as product) {
     <app-remove-product
       [product]="product"
       (cancelled)="removeModal.close()"
-      (confirmed)="removeProduct(removeModal)"
+      (confirmed)="closeAndReloadCatalog(removeModal)"
     />
   }
 </app-modal>
