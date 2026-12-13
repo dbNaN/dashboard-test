@@ -1,9 +1,10 @@
 import { inject, Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { map, type Observable } from 'rxjs';
+import type { Page } from '../core/models/pagination';
 import type { Product } from '../core/models/product';
+import { ProductsPageDto } from '../core/models/products-page-dto';
+import type { Store } from '../core/models/store';
 import { ApiService } from '../core/services/api.service';
-import { Pagination } from '../core/models/pagination';
-import { Store } from '../core/models/store';
 
 @Injectable({ providedIn: 'root' })
 export class StoreService {
@@ -13,10 +14,12 @@ export class StoreService {
     return this.apiService.get('stores/ijpxNJLM732vm8AeajMR');
   }
 
-  getProducts(page: number, pageSize: number): Observable<Pagination> {
-    return this.apiService.get(
-      `stores/ijpxNJLM732vm8AeajMR/products?page=${page}&elements=${pageSize}`,
-    );
+  getProducts(page: number, pageSize: number): Observable<Page<Product>> {
+    return this.apiService
+      .get<ProductsPageDto>(
+        `stores/ijpxNJLM732vm8AeajMR/products?page=${page}&elements=${pageSize}`,
+      )
+      .pipe(map(({ list, length }) => ({ items: list, total: length })));
   }
 
   createProduct(data: Product): Observable<void> {
