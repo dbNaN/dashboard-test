@@ -1,23 +1,23 @@
 <form novalidate (submit)="onSubmit($event)">
   <div class="fields">
     <label class="wide">
-      Titolo
+      Titolo<span class="required" aria-hidden="true">*</span>
       <input [formField]="productForm.title" />
     </label>
     <label class="wide">
-      Descrizione
+      Descrizione<span class="required" aria-hidden="true">*</span>
       <textarea [formField]="productForm.description" rows="3"></textarea>
     </label>
     <label>
-      Prezzo (€)
+      Prezzo (€)<span class="required" aria-hidden="true">*</span>
       <input type="number" step="any" [formField]="productForm.price" />
     </label>
     <label class="wide">
-      Categoria
+      Categoria<span class="required" aria-hidden="true">*</span>
       <input [formField]="productForm.category" />
     </label>
     <label class="wide">
-      Dipendente
+      Dipendente<span class="required" aria-hidden="true">*</span>
       <select [formField]="productForm.employee">
         <option value="">Seleziona un dipendente</option>
         @for (employee of employees(); track employee) {
@@ -25,11 +25,15 @@
         }
       </select>
     </label>
+    <label class="wide">
+      Recensione<span class="required" aria-hidden="true">*</span>
+      <textarea [formField]="productForm.reviews" rows="3"></textarea>
+    </label>
   </div>
   @if (productForm().invalid() && productForm().touched()) {
     <p class="error" role="alert">Completa i campi obbligatori e inserisci un prezzo valido.</p>
   }
   <footer class="dialog-actions">
-    <button class="primary" type="submit">Salva prodotto</button>
+    <button class="primary" type="submit" [disabled]="loading()">Salva prodotto</button>
   </footer>
 </form>

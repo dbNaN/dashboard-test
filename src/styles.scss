@@ -9,6 +9,8 @@
   --accent: #5d3cb7;
   --accent-soft: #eee8ff;
   --danger: #a13049;
+  --success: #4caf50;
+  --required: #eb6c17;
 }
 
 /* http://meyerweb.com/eric/tools/css/reset/
@@ -191,4 +193,10 @@ button {
   &:hover {
     background: #832237;
   }
+}
+
+.required {
+  color: var(--required);
+  font-weight: bold;
+  margin-left: 2px;
 }

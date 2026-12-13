@@ -4,6 +4,8 @@
   </p>
   <footer class="dialog-actions">
     <button type="button" (click)="cancel()">Annulla</button>
-    <button class="danger" type="button" (click)="confirm(product().id)">Elimina prodotto</button>
+    <button class="danger" type="button" (click)="confirm(product().id)" [disabled]="loading()">
+      Elimina prodotto
+    </button>
   </footer>
 </div>

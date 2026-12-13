@@ -38,7 +38,7 @@
     <app-remove-product
       [product]="product"
       (cancelled)="removeModal.close()"
-      (confirmed)="removeProduct($event, removeModal)"
+      (confirmed)="removeProduct(removeModal)"
     />
   }
 </app-modal>
