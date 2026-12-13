@@ -2,7 +2,7 @@ import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { defer, finalize, switchMap, tap, type Observable } from 'rxjs';
 import { ToastErrorMessage } from '../core/constants/constants';
-import type { Pagination } from '../core/models/pagination';
+import type { Page } from '../core/models/pagination';
 import type { Product } from '../core/models/product';
 import type { Store } from '../core/models/store';
 import { StoreService } from '../products/store.service';
@@ -17,15 +17,15 @@ export class DashboardFacade {
   private readonly destroyRef = inject(DestroyRef);
 
   private readonly storeState = signal<Store | null>(null);
-  private readonly pageState = signal<{ page: number; data: Pagination } | null>(null);
+  private readonly pageState = signal<{ page: number; data: Page<Product> } | null>(null);
   private readonly loadingState = signal(false);
 
   readonly pageSize = 10;
   readonly store = this.storeState.asReadonly();
   readonly loading = this.loadingState.asReadonly();
   readonly employees = computed<readonly string[]>(() => this.store()?.employees ?? []);
-  readonly products = computed<readonly Product[]>(() => this.pageState()?.data.list ?? []);
-  readonly total = computed(() => this.pageState()?.data.length ?? 0);
+  readonly products = computed<readonly Product[]>(() => this.pageState()?.data.items ?? []);
+  readonly total = computed(() => this.pageState()?.data.total ?? 0);
   readonly page = computed(() => this.pageState()?.page ?? 1);
 
   init(): void {
