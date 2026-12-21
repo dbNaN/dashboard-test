@@ -1,7 +1,8 @@
 import { Component, DestroyRef, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { form, FormField, min, required } from '@angular/forms/signals';
-import { ToastErrorMessage, ToastSuccessMessage } from '../../core/constants/constants';
+import { finalize } from 'rxjs';
+import { ToastSuccessMessage } from '../../core/constants/constants';
 import { LoaderService } from '../../shared/loader.service';
 import { ToastService } from '../../shared/toast.service';
 import { StoreService } from '../store.service';
@@ -21,6 +22,8 @@ export class AddProduct {
   employees = input.required<readonly string[]>();
   saved = output<void>();
   loading = signal<boolean>(false);
+  submit = signal<boolean>(false);
+  saveFailed = signal(false);
 
   private initialProduct: any = {
     title: '',
@@ -43,17 +46,24 @@ export class AddProduct {
   });
 
   protected onSubmit(event: Event): void {
-    this.loading.set(true);
     event.preventDefault();
-    this.productForm().markAsTouched();
-    if (!this.productForm().valid()) {
-      this.loading.set(false);
-      return;
-    }
+    if (this.loading()) return;
 
+    this.submit.set(true);
+    this.saveFailed.set(false);
+    this.productForm().markAsTouched();
+    if (!this.productForm().valid()) return;
+
+    this.loading.set(true);
     this.storeService
       .createProduct(this.product())
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => {
+          this.submit.set(false);
+          this.loading.set(false);
+        }),
+      )
       .subscribe({
         next: () => {
           this.toastService.show(ToastSuccessMessage, 'success');
@@ -63,13 +73,16 @@ export class AddProduct {
           if (err.status === 200) {
             this.toastService.show(ToastSuccessMessage, 'success');
             this.saved.emit();
-          } else this.toastService.show(ToastErrorMessage, 'error');
+          } else {
+            this.saveFailed.set(true);
+          }
         },
-        complete: () => this.loading.set(false),
       });
   }
 
   resetForm(): void {
     this.productForm().reset({ ...this.initialProduct });
+    this.submit.set(false);
+    this.saveFailed.set(false);
   }
 }

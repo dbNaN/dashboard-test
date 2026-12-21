@@ -9,6 +9,4 @@ import { LoaderComponent } from './shared/loader/loader';
   styleUrl: './app.scss',
   templateUrl: './app.html',
 })
-export class App {
-  protected readonly title = signal('dashboard-test');
-}
+export class App {}

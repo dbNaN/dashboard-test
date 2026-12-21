@@ -1,23 +1,47 @@
 import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { of } from 'rxjs';
+import { demoStore, prodotto } from '../testing/catalog.fixtures';
+import { appConfig } from './app.config';
 import { App } from './app';
+import { ProductsChart } from './dashboard/products-chart/products-chart';
+import { StoreService } from './products/store.service';
 
-describe('App', () => {
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
+describe('App e routing', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({
       imports: [App],
-    }).compileComponents();
+      providers: [
+        ...appConfig.providers,
+        {
+          provide: StoreService,
+          useValue: {
+            getStore: () => of(demoStore),
+            getProducts: () => of({ items: [prodotto], total: 1 }),
+          },
+        },
+      ],
+    }).overrideComponent(ProductsChart, { set: { template: '' } });
   });
 
-  it('should create the app', () => {
+  it('monta il router, il toast e il loader globale', () => {
     const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+
+    for (const selector of ['router-outlet', 'app-toast', 'app-loader']) {
+      expect(root.querySelector(selector)).not.toBeNull();
+    }
   });
 
-  it('should render title', async () => {
-    const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, dashboard-test');
+  it('reindirizza la root alla dashboard e mostra il catalogo', async () => {
+    const harness = await RouterTestingHarness.create('/');
+
+    expect(TestBed.inject(Router).url).toBe('/dashboard');
+    expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toContain(demoStore.name);
+    expect(harness.routeNativeElement?.querySelector('.products')?.textContent).toContain(
+      prodotto.data.title,
+    );
   });
 });

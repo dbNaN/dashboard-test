@@ -2,6 +2,9 @@
   <p>
     Vuoi eliminare <strong>{{ product().data.title }}</strong> dal catalogo?
   </p>
+  @if (removalFailed()) {
+    <p class="error" role="alert">Non è stato possibile eliminare il prodotto. Riprova.</p>
+  }
   <footer class="dialog-actions">
     <button type="button" (click)="cancel()">Annulla</button>
     <button class="danger" type="button" (click)="confirm(product().id)" [disabled]="loading()">
