@@ -30,8 +30,11 @@
       <textarea [formField]="productForm.reviews" rows="3"></textarea>
     </label>
   </div>
-  @if (productForm().invalid() && productForm().touched()) {
+  @if (productForm().invalid() && submit()) {
     <p class="error" role="alert">Completa i campi obbligatori e inserisci un prezzo valido.</p>
+  }
+  @if (saveFailed()) {
+    <p class="error" role="alert">Non è stato possibile salvare il prodotto. Riprova.</p>
   }
   <footer class="dialog-actions">
     <button class="primary" type="submit" [disabled]="loading()">Salva prodotto</button>

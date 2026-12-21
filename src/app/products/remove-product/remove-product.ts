@@ -3,7 +3,8 @@ import type { Product } from '../../core/models/product';
 import { StoreService } from '../store.service';
 import { ToastService } from '../../shared/toast.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ToastErrorMessage, ToastSuccessMessage } from '../../core/constants/constants';
+import { finalize } from 'rxjs';
+import { ToastSuccessMessage } from '../../core/constants/constants';
 
 @Component({
   selector: 'app-remove-product',
@@ -20,26 +21,29 @@ export class RemoveProduct {
   cancelled = output<void>();
   confirmed = output<string>();
   loading = signal<boolean>(false);
+  removalFailed = signal(false);
 
   cancel(): void {
     this.cancelled.emit();
   }
 
   confirm(id: string): void {
+    if (this.loading()) return;
+
+    this.removalFailed.set(false);
     this.loading.set(true);
     this.storeService
       .deleteProduct(id)
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.loading.set(false)),
+      )
       .subscribe({
         next: () => {
           this.toastService.show(ToastSuccessMessage, 'success');
           this.confirmed.emit(id);
         },
-        error: () => {
-          this.toastService.show(ToastErrorMessage, 'error');
-          this.cancelled.emit();
-        },
-        complete: () => this.loading.set(false),
+        error: () => this.removalFailed.set(true),
       });
   }
 }

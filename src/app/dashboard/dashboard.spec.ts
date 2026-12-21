@@ -1,21 +1,116 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { of } from 'rxjs';
+import { demoStore, zuppa, prodotto } from '../../testing/catalog.fixtures';
+import { AddProduct } from '../products/add-product/add-product';
+import { ProductsList } from '../products/products-list/products-list';
+import { RemoveProduct } from '../products/remove-product/remove-product';
+import { StoreService } from '../products/store.service';
+import { Pagination } from '../shared/pagination/pagination';
 import { Dashboard } from './dashboard';
+import { ProductsChart } from './products-chart/products-chart';
+
+function setup() {
+  const getProducts = vi
+    .fn<StoreService['getProducts']>()
+    .mockImplementation((page) => of({ items: [page === 1 ? prodotto : zuppa], total: 11 }));
+  TestBed.configureTestingModule({
+    imports: [Dashboard],
+    providers: [
+      { provide: StoreService, useValue: { getStore: () => of(demoStore), getProducts } },
+    ],
+  }).overrideComponent(ProductsChart, { set: { template: '' } });
+
+  const fixture = TestBed.createComponent(Dashboard);
+  fixture.detectChanges();
+  const root = fixture.nativeElement as HTMLElement;
+  const dialogs = root.querySelectorAll('dialog');
+  for (const dialog of dialogs) {
+    dialog.showModal = () => {
+      dialog.open = true;
+    };
+    dialog.close = () => {
+      dialog.open = false;
+      dialog.dispatchEvent(new Event('close'));
+    };
+  }
+  return { fixture, root, getProducts };
+}
 
 describe('Dashboard', () => {
-  let component: Dashboard;
-  let fixture: ComponentFixture<Dashboard>;
+  it('collega i componenti fondamentali ai dati della facade', () => {
+    const { fixture, root, getProducts } = setup();
+    const paginator = fixture.debugElement.query(By.directive(Pagination)).injector.get(Pagination);
+    const chart = fixture.debugElement
+      .query(By.directive(ProductsChart))
+      .injector.get(ProductsChart);
+    const form = fixture.debugElement.query(By.directive(AddProduct)).injector.get(AddProduct);
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [Dashboard],
-    }).compileComponents();
+    expect(root.querySelector('h1')?.textContent).toContain(demoStore.name);
+    expect(form.employees()).toEqual(demoStore.employees);
+    expect(chart.products()).toEqual([prodotto]);
 
-    fixture = TestBed.createComponent(Dashboard);
-    component = fixture.componentInstance;
-    await fixture.whenStable();
+    paginator.pageChange.emit(2);
+    fixture.detectChanges();
+
+    expect(getProducts).toHaveBeenLastCalledWith(2, 10);
+    expect(paginator.page()).toBe(2);
+    expect(root.querySelector('.products')?.textContent).toContain(zuppa.data.title);
+    expect(chart.products()).toEqual([zuppa]);
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('mostra il dettaglio del prodotto selezionato e lo rimuove dalla memoria alla chiusura', () => {
+    const { fixture, root } = setup();
+    root.querySelector<HTMLButtonElement>('.product-title')!.click();
+    fixture.detectChanges();
+    const dialog = root.querySelector<HTMLDialogElement>('dialog[open]')!;
+
+    expect(dialog.getAttribute('aria-label')).toBe(prodotto.data.title);
+    expect(dialog.textContent).toContain(prodotto.data.description);
+
+    dialog.querySelector<HTMLButtonElement>('[aria-label="Chiudi"]')!.click();
+    fixture.detectChanges();
+    expect(root.querySelector('dialog[open]')).toBeNull();
+    expect(root.querySelector('app-product-detail')).toBeNull();
+  });
+
+  it('torna alla prima pagina dopo il salvataggio', () => {
+    const { fixture, root, getProducts } = setup();
+    const paginator = fixture.debugElement.query(By.directive(Pagination)).injector.get(Pagination);
+    const form = fixture.debugElement.query(By.directive(AddProduct)).injector.get(AddProduct);
+    paginator.pageChange.emit(2);
+    fixture.detectChanges();
+    root.querySelector<HTMLButtonElement>('.page-heading button')!.click();
+
+    form.saved.emit();
+    fixture.detectChanges();
+
+    expect(root.querySelector('dialog[open]')).toBeNull();
+    expect(getProducts.mock.calls).toEqual([
+      [1, 10],
+      [2, 10],
+      [1, 10],
+    ]);
+    expect(paginator.page()).toBe(1);
+  });
+
+  it("chiude la modale di conferma e ricarica il catalogo dopo l'eliminazione", () => {
+    const { fixture, root, getProducts } = setup();
+    const list = fixture.debugElement.query(By.directive(ProductsList)).injector.get(ProductsList);
+    list.removeProduct.emit(prodotto.id);
+    fixture.detectChanges();
+    const confirmation = fixture.debugElement
+      .query(By.directive(RemoveProduct))
+      .injector.get(RemoveProduct);
+    expect(confirmation.product()).toEqual(prodotto);
+
+    confirmation.confirmed.emit(prodotto.id);
+    fixture.detectChanges();
+
+    expect(root.querySelector('dialog[open]')).toBeNull();
+    expect(getProducts.mock.calls).toEqual([
+      [1, 10],
+      [1, 10],
+    ]);
   });
 });

@@ -1,0 +1,131 @@
+import { TestBed } from '@angular/core/testing';
+import { of, Subject, throwError } from 'rxjs';
+import { demoStore, zuppa, prodotto } from '../../testing/catalog.fixtures';
+import { ToastErrorMessage } from '../core/constants/constants';
+import type { Page } from '../core/models/pagination';
+import type { Product } from '../core/models/product';
+import type { Store } from '../core/models/store';
+import { StoreService } from '../products/store.service';
+import { LoaderService } from '../shared/loader.service';
+import { ToastService } from '../shared/toast.service';
+import { DashboardFacade } from './dashboard.facade';
+
+const firstPage: Page<Product> = { items: [prodotto], total: 11 };
+const secondPage: Page<Product> = { items: [zuppa], total: 11 };
+
+function setup() {
+  const api = {
+    getStore: vi.fn<StoreService['getStore']>().mockReturnValue(of(demoStore)),
+    getProducts: vi.fn<StoreService['getProducts']>().mockReturnValue(of(firstPage)),
+  };
+  const toast = { show: vi.fn() };
+  TestBed.configureTestingModule({
+    providers: [
+      DashboardFacade,
+      { provide: StoreService, useValue: api },
+      { provide: ToastService, useValue: toast },
+    ],
+  });
+  return {
+    facade: TestBed.inject(DashboardFacade),
+    loader: TestBed.inject(LoaderService),
+    api,
+    toast,
+  };
+}
+
+describe('DashboardFacade', () => {
+  it('carica prima il negozio e poi la prima pagina mantenendo attivo il loader', () => {
+    const { facade, api, loader } = setup();
+
+    const storeResponse = new Subject<Store>();
+    const productsResponse = new Subject<Page<Product>>();
+    api.getStore.mockReturnValueOnce(storeResponse);
+    api.getProducts.mockReturnValueOnce(productsResponse);
+
+    facade.init();
+    expect(api.getProducts).not.toHaveBeenCalled();
+    expect(loader.isLoading()).toBe(true);
+
+    storeResponse.next(demoStore);
+    storeResponse.complete();
+    expect(api.getProducts).toHaveBeenCalledWith(1, 10);
+    expect(facade.employees()).toEqual(demoStore.employees);
+    expect(facade.loading()).toBe(true);
+
+    productsResponse.next(firstPage);
+    productsResponse.complete();
+    expect(facade.products()).toEqual([prodotto]);
+    expect(facade.total()).toBe(11);
+    expect(facade.page()).toBe(1);
+    expect(loader.isLoading()).toBe(false);
+    expect(facade.loading()).toBe(false);
+  });
+
+  it('pubblica la nuova pagina solo dopo la risposta e ignora richieste sovrapposte', () => {
+    const { facade, api } = setup();
+    facade.init();
+    const pendingPage = new Subject<Page<Product>>();
+    api.getProducts.mockReturnValueOnce(pendingPage);
+
+    facade.loadPage(2);
+    facade.loadPage(1);
+    expect(api.getProducts.mock.calls).toEqual([
+      [1, 10],
+      [2, 10],
+    ]);
+    expect(facade.page()).toBe(1);
+    expect(facade.products()).toEqual([prodotto]);
+
+    pendingPage.next(secondPage);
+    pendingPage.complete();
+    expect(facade.page()).toBe(2);
+    expect(facade.products()).toEqual([zuppa]);
+  });
+
+  it('mantiene la pagina precedente dopo un errore e consente di riprovare', () => {
+    const { facade, api, toast, loader } = setup();
+    facade.init();
+    api.getProducts.mockReturnValueOnce(throwError(() => new Error('API non disponibile')));
+    api.getProducts.mockReturnValueOnce(of(secondPage));
+
+    facade.loadPage(2);
+    expect(facade.page()).toBe(1);
+    expect(facade.products()).toEqual([prodotto]);
+    expect(facade.total()).toBe(11);
+    expect(facade.loading()).toBe(false);
+    expect(loader.isLoading()).toBe(false);
+    expect(toast.show).toHaveBeenCalledWith(ToastErrorMessage, 'error');
+
+    facade.loadPage(2);
+    expect(facade.page()).toBe(2);
+    expect(facade.products()).toEqual([zuppa]);
+  });
+
+  it('annulla la richiesta pendente e disabilita il loader quando la facade viene distrutta', () => {
+    const { facade, api, loader } = setup();
+    const pendingPage = new Subject<Page<Product>>();
+    api.getProducts.mockReturnValueOnce(pendingPage);
+    facade.loadPage(1);
+    expect(pendingPage.observed).toBe(true);
+    expect(loader.isLoading()).toBe(true);
+
+    TestBed.resetTestingModule();
+
+    expect(pendingPage.observed).toBe(false);
+    expect(loader.isLoading()).toBe(false);
+  });
+
+  it('non carica il catalogo se il negozio non è disponibile', () => {
+    const { facade, api, toast, loader } = setup();
+    api.getStore.mockReturnValueOnce(throwError(() => new Error('Negozio non disponibile')));
+
+    facade.init();
+
+    expect(api.getProducts).not.toHaveBeenCalled();
+    expect(facade.store()).toBeNull();
+    expect(facade.products()).toEqual([]);
+    expect(loader.isLoading()).toBe(false);
+    expect(toast.show).toHaveBeenCalledWith(ToastErrorMessage, 'error');
+  });
+});
