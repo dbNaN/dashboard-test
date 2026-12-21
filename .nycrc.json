@@ -1,0 +1,7 @@
+{
+  "report-dir": "coverage/cypress",
+  "reporter": ["text-summary", "lcov"],
+  "include": ["src/**/*.ts"],
+  "exclude": ["**/*.spec.ts"],
+  "excludeAfterRemap": true
+}
