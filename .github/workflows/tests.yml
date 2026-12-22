@@ -52,10 +52,9 @@ jobs:
         run: npm ci
 
       - name: Run Cypress E2E Tests
-        uses: cypress-io/github-action@v6
-        with:
-          install: false
-          start: npm start -- --host 127.0.0.1 --port 4200
-          wait-on: 'http://127.0.0.1:4200'
-          wait-on-timeout: 120
-          command: npm run e2e
+        env:
+          WAIT_ON_TIMEOUT: '120000'
+        run: >-
+          npm exec -- start-server-and-test
+          "npm start -- --host 127.0.0.1 --port 4200"
+          http-get://127.0.0.1:4200 e2e
