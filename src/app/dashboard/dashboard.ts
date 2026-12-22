@@ -46,6 +46,8 @@ export class Dashboard implements OnInit {
   }
 
   openRemoveProductModal(id: string, modal: ModalComponent): void {
+    if (this.catalog.loading()) return;
+
     this.removalId.set(id);
     modal.open();
   }
@@ -53,10 +55,5 @@ export class Dashboard implements OnInit {
   reset(): void {
     this.detailId.set(null);
     this.removalId.set(null);
-  }
-
-  closeAndReloadCatalog(modal: ModalComponent): void {
-    modal.close();
-    this.catalog.loadPage(1);
   }
 }
