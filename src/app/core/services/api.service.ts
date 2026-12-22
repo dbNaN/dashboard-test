@@ -15,7 +15,7 @@ export class ApiService {
   }
 
   post<T>(endpoint: string, body: any): Observable<T> {
-    return this.http.post<T>(`${this.baseUrl}/${endpoint}`, body);
+    return this.http.post<T>(`${this.baseUrl}/${endpoint}`, body, { responseType: 'text' });
   }
 
   delete<T>(endpoint: string): Observable<T> {

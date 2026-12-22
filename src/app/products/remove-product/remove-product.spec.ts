@@ -3,15 +3,15 @@ import { of, Subject, throwError } from 'rxjs';
 import { prodotto } from '../../../testing/catalog.fixtures';
 import { ToastSuccessMessage } from '../../core/constants/constants';
 import { ToastService } from '../../shared/toast.service';
-import { StoreService } from '../store.service';
+import { DashboardFacade } from '../../dashboard/dashboard.facade';
 import { RemoveProduct } from './remove-product';
 
 function setup() {
-  const remove = vi.fn<StoreService['deleteProduct']>().mockReturnValue(of(undefined));
+  const remove = vi.fn<DashboardFacade['deleteProduct']>().mockReturnValue(of(undefined));
   const toast = { show: vi.fn() };
   TestBed.configureTestingModule({
     providers: [
-      { provide: StoreService, useValue: { deleteProduct: remove } },
+      { provide: DashboardFacade, useValue: { deleteProduct: remove } },
       { provide: ToastService, useValue: toast },
     ],
   });

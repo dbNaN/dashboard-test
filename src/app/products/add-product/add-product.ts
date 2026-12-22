@@ -3,9 +3,9 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { form, FormField, min, required } from '@angular/forms/signals';
 import { finalize } from 'rxjs';
 import { ToastSuccessMessage } from '../../core/constants/constants';
+import { DashboardFacade } from '../../dashboard/dashboard.facade';
 import { LoaderService } from '../../shared/loader.service';
 import { ToastService } from '../../shared/toast.service';
-import { StoreService } from '../store.service';
 
 @Component({
   imports: [FormField],
@@ -17,7 +17,8 @@ import { StoreService } from '../store.service';
 export class AddProduct {
   destroyRef = inject(DestroyRef);
   toastService = inject(ToastService);
-  storeService = inject(StoreService);
+  // La Facade gestisce salvataggio e aggiornamento della lista.
+  catalog = inject(DashboardFacade);
   loaderService = inject(LoaderService);
   employees = input.required<readonly string[]>();
   saved = output<void>();
@@ -25,17 +26,17 @@ export class AddProduct {
   submit = signal<boolean>(false);
   saveFailed = signal(false);
 
-  private initialProduct: any = {
+  private initialProduct = {
     title: '',
     category: '',
     price: null,
     employee: '',
     description: '',
-    reviews: [''],
+    reviews: '',
   };
   private product = signal({ ...this.initialProduct });
 
-  protected productForm: any = form(this.product, (path: any) => {
+  protected productForm = form(this.product, (path) => {
     required(path.title);
     required(path.category);
     required(path.price);
@@ -52,11 +53,12 @@ export class AddProduct {
     this.submit.set(true);
     this.saveFailed.set(false);
     this.productForm().markAsTouched();
-    if (!this.productForm().valid()) return;
+    const { reviews, price, ...product } = this.product();
+    if (!this.productForm().valid() || price === null) return;
 
     this.loading.set(true);
-    this.storeService
-      .createProduct(this.product())
+    this.catalog
+      .createProduct({ ...product, price, reviews: [reviews] })
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         finalize(() => {
@@ -69,13 +71,8 @@ export class AddProduct {
           this.toastService.show(ToastSuccessMessage, 'success');
           this.saved.emit();
         },
-        error: (err) => {
-          if (err.status === 200) {
-            this.toastService.show(ToastSuccessMessage, 'success');
-            this.saved.emit();
-          } else {
-            this.saveFailed.set(true);
-          }
+        error: () => {
+          this.saveFailed.set(true);
         },
       });
   }

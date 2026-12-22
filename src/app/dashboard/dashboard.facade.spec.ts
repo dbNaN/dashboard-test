@@ -17,6 +17,8 @@ function setup() {
   const api = {
     getStore: vi.fn<StoreService['getStore']>().mockReturnValue(of(demoStore)),
     getProducts: vi.fn<StoreService['getProducts']>().mockReturnValue(of(firstPage)),
+    createProduct: vi.fn<StoreService['createProduct']>(),
+    deleteProduct: vi.fn<StoreService['deleteProduct']>(),
   };
   const toast = { show: vi.fn() };
   TestBed.configureTestingModule({
@@ -100,6 +102,53 @@ describe('DashboardFacade', () => {
     facade.loadPage(2);
     expect(facade.page()).toBe(2);
     expect(facade.products()).toEqual([zuppa]);
+  });
+
+  it('ricarica la prima pagina solo dopo la risposta positiva della chiamata di creazione del prodotto', () => {
+    const { facade, api } = setup();
+    const response = new Subject<void>();
+    api.createProduct.mockReturnValueOnce(response);
+    facade.loadPage(2);
+
+    facade.createProduct(prodotto.data).subscribe();
+    expect(api.createProduct).toHaveBeenCalledExactlyOnceWith(prodotto.data);
+    expect(api.getProducts).toHaveBeenCalledTimes(1);
+
+    response.next();
+    response.complete();
+    expect(api.getProducts.mock.calls).toEqual([
+      [2, 10],
+      [1, 10],
+    ]);
+    expect(facade.page()).toBe(1);
+  });
+
+  it("propaga l'errore di creazione senza ricaricare il catalogo", () => {
+    const { facade, api } = setup();
+    const failure = new Error('Creazione non riuscita');
+    const onError = vi.fn();
+    api.createProduct.mockReturnValueOnce(throwError(() => failure));
+
+    facade.createProduct(prodotto.data).subscribe({ error: onError });
+
+    expect(onError).toHaveBeenCalledExactlyOnceWith(failure);
+    expect(api.getProducts).not.toHaveBeenCalled();
+  });
+
+  it("propaga l'errore di eliminazione e aggiorna la lista solo se il nuovo tentativo riesce", () => {
+    const { facade, api } = setup();
+    const failure = new Error('Eliminazione non riuscita');
+    const onError = vi.fn();
+    api.deleteProduct.mockReturnValueOnce(throwError(() => failure));
+    api.deleteProduct.mockReturnValueOnce(of(undefined));
+
+    facade.deleteProduct(prodotto.id).subscribe({ error: onError });
+    expect(onError).toHaveBeenCalledExactlyOnceWith(failure);
+    expect(api.getProducts).not.toHaveBeenCalled();
+
+    facade.deleteProduct(prodotto.id).subscribe();
+    expect(api.deleteProduct.mock.calls).toEqual([[prodotto.id], [prodotto.id]]);
+    expect(api.getProducts).toHaveBeenCalledExactlyOnceWith(1, 10);
   });
 
   it('annulla la richiesta pendente e disabilita il loader quando la facade viene distrutta', () => {

@@ -28,8 +28,11 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+
       - name: Run Unit Tests
-        run: npx ng test --watch=false --browsers=ChromeHeadless
+        run: npx ng test --watch=false --browsers=ChromiumHeadless
 
   e2e-tests:
     name: E2E Tests
@@ -49,9 +52,9 @@ jobs:
         run: npm ci
 
       - name: Run Cypress E2E Tests
-        uses: cypress-io/github-action@v6
-        with:
-          install: false
-          start: npm start
-          wait-on: 'http://localhost:4200'
-          command: npm run e2e
+        env:
+          WAIT_ON_TIMEOUT: '120000'
+        run: >-
+          npm exec -- start-server-and-test
+          "npm start -- --host 127.0.0.1 --port 4200"
+          http-get://127.0.0.1:4200 e2e

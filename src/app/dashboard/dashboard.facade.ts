@@ -9,6 +9,10 @@ import { StoreService } from '../products/store.service';
 import { LoaderService } from '../shared/loader.service';
 import { ToastService } from '../shared/toast.service';
 
+/**
+ * Facade della dashboard: espone lo stato del catalogo tramite Signals e gestisce
+ * le operazioni su StoreService, senza esporre alla UI i dettagli delle richieste HTTP.
+ */
 @Injectable()
 export class DashboardFacade {
   private readonly api = inject(StoreService);
@@ -44,6 +48,14 @@ export class DashboardFacade {
       () => this.api.getProducts(page, this.pageSize),
       (data) => this.pageState.set({ page, data }),
     );
+  }
+
+  createProduct(data: Product['data']): Observable<void> {
+    return this.api.createProduct(data).pipe(tap(() => this.loadPage(1)));
+  }
+
+  deleteProduct(id: string): Observable<void> {
+    return this.api.deleteProduct(id).pipe(tap(() => this.loadPage(1)));
   }
 
   private run<T>(request: () => Observable<T>, onSuccess: (data: T) => void): void {

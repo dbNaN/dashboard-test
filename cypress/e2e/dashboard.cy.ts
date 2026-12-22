@@ -90,10 +90,16 @@ describe('Dashboard', () => {
       cy.contains('label', 'Prezzo').find('input').type('2.5');
       cy.contains('label', 'Categoria').find('input').type('Polente');
       cy.contains('label', 'Dipendente').find('select').select('Aldo');
-      cy.contains('label', 'Recensione').find('.reviews').type('Buona ma non ottima');
+      cy.contains('label', 'Recensione').find('textarea').type('Buona ma non ottima');
       cy.contains('button', 'Salva prodotto').click();
     });
-    cy.wait('@create').its('request.body').should('include', { title: 'Polenta', price: 2.5 });
+    cy.wait('@create')
+      .its('request.body')
+      .should('deep.include', {
+        title: 'Polenta',
+        price: 2.5,
+        reviews: ['Buona ma non ottima'],
+      });
     cy.wait('@products');
     cy.get('dialog[open]').should('not.exist');
     cy.contains('.product-title', 'Polenta').should('be.visible');
