@@ -1,6 +1,6 @@
 import { Component, DestroyRef, inject, input, output, signal } from '@angular/core';
 import type { Product } from '../../core/models/product';
-import { StoreService } from '../store.service';
+import { DashboardFacade } from '../../dashboard/dashboard.facade';
 import { ToastService } from '../../shared/toast.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
@@ -13,7 +13,7 @@ import { ToastSuccessMessage } from '../../core/constants/constants';
   standalone: true,
 })
 export class RemoveProduct {
-  storeService = inject(StoreService);
+  catalog = inject(DashboardFacade);
   toastService = inject(ToastService);
   destroyRef = inject(DestroyRef);
 
@@ -32,7 +32,7 @@ export class RemoveProduct {
 
     this.removalFailed.set(false);
     this.loading.set(true);
-    this.storeService
+    this.catalog
       .deleteProduct(id)
       .pipe(
         takeUntilDestroyed(this.destroyRef),

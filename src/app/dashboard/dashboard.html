@@ -1,7 +1,7 @@
 <main class="main-dashboard">
   <header class="page-heading">
     <h1>Catalogo prodotti · {{ catalog.store()?.name }}</h1>
-    <button class="primary" type="button" (click)="addModal.open()">
+    <button class="primary" type="button" [disabled]="catalog.loading()" (click)="addModal.open()">
       <span aria-hidden="true">+</span> Aggiungi prodotto
     </button>
   </header>
@@ -31,18 +31,14 @@
   }
 </app-modal>
 <app-modal #addModal title="Aggiungi prodotto" (closed)="addProduct.resetForm()">
-  <app-add-product
-    #addProduct
-    [employees]="catalog.employees()"
-    (saved)="closeAndReloadCatalog(addModal)"
-  />
+  <app-add-product #addProduct [employees]="catalog.employees()" (saved)="addModal.close()" />
 </app-modal>
 <app-modal #removeModal title="Elimina prodotto" (closed)="reset()">
   @if (removalProduct(); as product) {
     <app-remove-product
       [product]="product"
       (cancelled)="removeModal.close()"
-      (confirmed)="closeAndReloadCatalog(removeModal)"
+      (confirmed)="removeModal.close()"
     />
   }
 </app-modal>

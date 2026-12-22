@@ -3,7 +3,7 @@ import { of, Subject, throwError } from 'rxjs';
 import { demoStore } from '../../../testing/catalog.fixtures';
 import { ToastSuccessMessage } from '../../core/constants/constants';
 import { ToastService } from '../../shared/toast.service';
-import { StoreService } from '../store.service';
+import { DashboardFacade } from '../../dashboard/dashboard.facade';
 import { AddProduct } from './add-product';
 
 type FormControl = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
@@ -11,11 +11,11 @@ type FormControl = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
 const validProduct = { title: 'Torta', price: 4.5, employee: demoStore.employees[0] };
 
 function setup() {
-  const create = vi.fn<StoreService['createProduct']>().mockReturnValue(of(undefined));
+  const create = vi.fn<DashboardFacade['createProduct']>().mockReturnValue(of(undefined));
   const toast = { show: vi.fn() };
   TestBed.configureTestingModule({
     providers: [
-      { provide: StoreService, useValue: { createProduct: create } },
+      { provide: DashboardFacade, useValue: { createProduct: create } },
       { provide: ToastService, useValue: toast },
     ],
   });
@@ -93,7 +93,9 @@ describe('AddProduct', () => {
     create.mockReturnValueOnce(response);
     fillValidForm();
     submit();
-    expect(create).toHaveBeenCalledWith(expect.objectContaining(validProduct));
+    expect(create).toHaveBeenCalledWith(
+      expect.objectContaining({ ...validProduct, reviews: ['Ottima'] }),
+    );
     expect(root.querySelector<HTMLButtonElement>('[type="submit"]')?.disabled).toBe(true);
     expect(saved).not.toHaveBeenCalled();
     submit();

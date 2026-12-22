@@ -15,14 +15,17 @@ export class StoreService {
   }
 
   getProducts(page: number, pageSize: number): Observable<Page<Product>> {
-    return this.apiService
-      .get<ProductsPageDto>(
-        `stores/ijpxNJLM732vm8AeajMR/products?page=${page}&elements=${pageSize}`,
-      )
-      .pipe(map(({ list, length }) => ({ items: list, total: length })));
+    return (
+      this.apiService
+        .get<ProductsPageDto>(
+          `stores/ijpxNJLM732vm8AeajMR/products?page=${page}&elements=${pageSize}`,
+        )
+        // L'Adapter converte il DTO HTTP nel modello di pagina usato dall'app
+        .pipe(map(({ list, length }) => ({ items: list, total: length })))
+    );
   }
 
-  createProduct(data: Product): Observable<void> {
+  createProduct(data: Product['data']): Observable<void> {
     return this.apiService.post('stores/ijpxNJLM732vm8AeajMR/products', data);
   }
 
