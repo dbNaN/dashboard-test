@@ -1,0 +1,56 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { firstValueFrom } from 'rxjs';
+import { environment } from '../../environments/environments';
+import { demoStore, prodotto } from '../../testing/catalog.fixtures';
+import { StoreService } from './store.service';
+
+const storeUrl = `${environment.apiUrl}/stores/${environment.storeId}`;
+const productsUrl = `${storeUrl}/products`;
+
+describe('StoreService', () => {
+  let store: StoreService;
+  let http: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    store = TestBed.inject(StoreService);
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => http.verify());
+
+  it("legge negozio e catalogo usando l'id configurato nell\'ambiente", async () => {
+    const storeResult = firstValueFrom(store.getStore());
+    http.expectOne({ method: 'GET', url: storeUrl }).flush(demoStore);
+    await expect(storeResult).resolves.toEqual(demoStore);
+
+    const productsResult = firstValueFrom(store.getProducts(2, 10));
+    http
+      .expectOne({ method: 'GET', url: `${productsUrl}?page=2&elements=10` })
+      .flush({ list: [prodotto], length: 11 });
+    await expect(productsResult).resolves.toEqual({ items: [prodotto], total: 11 });
+  });
+
+  it("invia il payload JSON e accetta l'id restituito come testo semplice", async () => {
+    const result = firstValueFrom(store.createProduct(prodotto.data));
+    const request = http.expectOne({ method: 'POST', url: productsUrl });
+
+    expect(request.request.body).toEqual(prodotto.data);
+    expect(request.request.responseType).toBe('text');
+    request.flush('id-prodotto-123', { status: 201, statusText: 'Created' });
+
+    await expect(result).resolves.toBeUndefined();
+  });
+
+  it("propaga l'errore HTTP della creazione alla Facade", async () => {
+    const result = firstValueFrom(store.createProduct(prodotto.data));
+    const request = http.expectOne({ method: 'POST', url: productsUrl });
+    request.flush('Creazione non riuscita', { status: 500, statusText: 'Server Error' });
+
+    await expect(result).rejects.toMatchObject({ status: 500 });
+  });
+});

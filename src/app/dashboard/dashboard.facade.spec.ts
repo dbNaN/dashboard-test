@@ -5,7 +5,7 @@ import { ToastErrorMessage } from '../core/constants/constants';
 import type { Page } from '../core/models/pagination';
 import type { Product } from '../core/models/product';
 import type { Store } from '../core/models/store';
-import { StoreService } from '../products/store.service';
+import { PRODUCTS_DATA_SOURCE, type ProductsDataSource } from '../products/products-data-source';
 import { LoaderService } from '../shared/loader.service';
 import { ToastService } from '../shared/toast.service';
 import { DashboardFacade } from './dashboard.facade';
@@ -15,16 +15,16 @@ const secondPage: Page<Product> = { items: [zuppa], total: 11 };
 
 function setup() {
   const api = {
-    getStore: vi.fn<StoreService['getStore']>().mockReturnValue(of(demoStore)),
-    getProducts: vi.fn<StoreService['getProducts']>().mockReturnValue(of(firstPage)),
-    createProduct: vi.fn<StoreService['createProduct']>(),
-    deleteProduct: vi.fn<StoreService['deleteProduct']>(),
-  };
+    getStore: vi.fn<ProductsDataSource['getStore']>().mockReturnValue(of(demoStore)),
+    getProducts: vi.fn<ProductsDataSource['getProducts']>().mockReturnValue(of(firstPage)),
+    createProduct: vi.fn<ProductsDataSource['createProduct']>(),
+    deleteProduct: vi.fn<ProductsDataSource['deleteProduct']>(),
+  } satisfies ProductsDataSource;
   const toast = { show: vi.fn() };
   TestBed.configureTestingModule({
     providers: [
       DashboardFacade,
-      { provide: StoreService, useValue: api },
+      { provide: PRODUCTS_DATA_SOURCE, useValue: api },
       { provide: ToastService, useValue: toast },
     ],
   });

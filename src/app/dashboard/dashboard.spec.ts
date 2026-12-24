@@ -5,7 +5,7 @@ import { demoStore, zuppa, prodotto } from '../../testing/catalog.fixtures';
 import { AddProduct } from '../products/add-product/add-product';
 import { ProductsList } from '../products/products-list/products-list';
 import { RemoveProduct } from '../products/remove-product/remove-product';
-import { StoreService } from '../products/store.service';
+import { PRODUCTS_DATA_SOURCE, type ProductsDataSource } from '../products/products-data-source';
 import { Pagination } from '../shared/pagination/pagination';
 import { ToastService } from '../shared/toast.service';
 import { Dashboard } from './dashboard';
@@ -13,14 +13,14 @@ import { ProductsChart } from './products-chart/products-chart';
 
 function setup() {
   const getProducts = vi
-    .fn<StoreService['getProducts']>()
+    .fn<ProductsDataSource['getProducts']>()
     .mockImplementation((page) => of({ items: [page === 1 ? prodotto : zuppa], total: 11 }));
-  const deleteProduct = vi.fn<StoreService['deleteProduct']>().mockReturnValue(of(undefined));
+  const deleteProduct = vi.fn<ProductsDataSource['deleteProduct']>().mockReturnValue(of(undefined));
   TestBed.configureTestingModule({
     imports: [Dashboard],
     providers: [
       {
-        provide: StoreService,
+        provide: PRODUCTS_DATA_SOURCE,
         useValue: { getStore: () => of(demoStore), getProducts, deleteProduct },
       },
       { provide: ToastService, useValue: { show: vi.fn() } },

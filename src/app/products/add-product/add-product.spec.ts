@@ -72,9 +72,7 @@ describe('AddProduct', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    expect(root.querySelector('[role="alert"]')?.textContent).toContain(
-      'Completa i campi obbligatori',
-    );
+    expect(root.querySelectorAll('.field-error')).toHaveLength(6);
     expect(root.querySelectorAll('[aria-invalid="true"]')).toHaveLength(6);
     expect(document.activeElement).toBe(field('Titolo'));
     expect(create).not.toHaveBeenCalled();
@@ -115,7 +113,7 @@ describe('AddProduct', () => {
 
     submit();
 
-    expect(root.querySelector('[role="alert"]')).not.toBeNull();
+    expect(price.getAttribute('aria-invalid')).toBe('true');
     expect(root.querySelector('#add-product-price-error')?.textContent).toContain(
       'maggiore o uguale a zero',
     );
@@ -168,7 +166,7 @@ describe('AddProduct', () => {
     title.value = 'Bozza';
     title.dispatchEvent(new Event('input'));
     submit();
-    expect(root.querySelector('[role="alert"]')).not.toBeNull();
+    expect(root.querySelector('.field-error')).not.toBeNull();
 
     fixture.componentInstance.resetForm();
     fixture.detectChanges();

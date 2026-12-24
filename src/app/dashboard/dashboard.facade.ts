@@ -5,17 +5,17 @@ import { ToastErrorMessage } from '../core/constants/constants';
 import type { Page } from '../core/models/pagination';
 import type { Product } from '../core/models/product';
 import type { Store } from '../core/models/store';
-import { StoreService } from '../products/store.service';
+import { PRODUCTS_DATA_SOURCE } from '../products/products-data-source';
 import { LoaderService } from '../shared/loader.service';
 import { ToastService } from '../shared/toast.service';
 
 /**
  * Facade della dashboard: espone lo stato del catalogo tramite Signals e gestisce
- * le operazioni su StoreService, senza esporre alla UI i dettagli delle richieste HTTP.
+ * le operazioni sulla PRODUCT_DATA_SOURCE, senza esporre alla UI i dettagli delle richieste HTTP.
  */
 @Injectable()
 export class DashboardFacade {
-  private readonly api = inject(StoreService);
+  private readonly api = inject(PRODUCTS_DATA_SOURCE);
   private readonly loader = inject(LoaderService);
   private readonly toast = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
