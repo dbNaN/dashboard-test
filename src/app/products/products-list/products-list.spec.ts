@@ -28,7 +28,7 @@ describe('ProductsList', () => {
     expect(listButton.getAttribute('aria-pressed')).toBe('true');
   });
 
-  it('emette l’ID selezionato per il dettaglio e per l’eliminazione', () => {
+  it("emette l'id selezionato per il dettaglio e per l'eliminazione", () => {
     const { fixture, root } = setup([prodotto, zuppa]);
     const selected = vi.fn();
     const removed = vi.fn();
