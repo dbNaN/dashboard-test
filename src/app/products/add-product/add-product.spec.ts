@@ -60,18 +60,50 @@ function setup() {
 }
 
 describe('AddProduct', () => {
-  it('mostra i dipendenti disponibili e non invia un form incompleto', () => {
-    const { field, submit, root, create, saved } = setup();
+  it('mostra gli errori anche per i campi non visitati al primo tentativo di salvataggio', async () => {
+    const { fixture, field, root, create, saved } = setup();
     const options = (field('Dipendente') as HTMLSelectElement).options;
     expect(Array.from(options, (option) => option.value)).toEqual(['', ...demoStore.employees]);
 
-    submit();
+    const button = root.querySelector<HTMLButtonElement>('[type="submit"]')!;
+    expect(button.disabled).toBe(false);
+    expect(root.querySelector('.field-error')).toBeNull();
+    button.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
 
     expect(root.querySelector('[role="alert"]')?.textContent).toContain(
       'Completa i campi obbligatori',
     );
+    expect(root.querySelectorAll('[aria-invalid="true"]')).toHaveLength(6);
+    expect(document.activeElement).toBe(field('Titolo'));
     expect(create).not.toHaveBeenCalled();
     expect(saved).not.toHaveBeenCalled();
+  });
+
+  it("mostra l'errore dopo aver lasciato un campo e lo rimuove non appena viene corretto", () => {
+    const { fixture, field, root } = setup();
+    const title = field('Titolo');
+    title.focus();
+    fixture.detectChanges();
+    expect(title.getAttribute('aria-invalid')).toBeNull();
+    expect(root.querySelector('.field-error')).toBeNull();
+
+    title.blur();
+    fixture.detectChanges();
+    expect(title.classList.contains('is-invalid')).toBe(true);
+    expect(title.getAttribute('aria-invalid')).toBe('true');
+    const descriptionId = title.getAttribute('aria-describedby');
+    expect(root.querySelector(`#${descriptionId}`)?.textContent).toContain('Inserisci il titolo');
+    expect(root.querySelectorAll('.field-error')).toHaveLength(1);
+
+    title.value = 'Torta';
+    title.dispatchEvent(new Event('input', { bubbles: true }));
+    fixture.detectChanges();
+    expect(title.classList.contains('is-invalid')).toBe(false);
+    expect(title.getAttribute('aria-invalid')).toBeNull();
+    expect(title.getAttribute('aria-describedby')).toBeNull();
+    expect(root.querySelector('.field-error')).toBeNull();
   });
 
   it('rifiuta un prezzo negativo anche se gli altri campi sono validi', () => {
@@ -84,6 +116,9 @@ describe('AddProduct', () => {
     submit();
 
     expect(root.querySelector('[role="alert"]')).not.toBeNull();
+    expect(root.querySelector('#add-product-price-error')?.textContent).toContain(
+      'maggiore o uguale a zero',
+    );
     expect(create).not.toHaveBeenCalled();
   });
 
@@ -140,5 +175,6 @@ describe('AddProduct', () => {
 
     expect(title.value).toBe('');
     expect(root.querySelector('[role="alert"]')).toBeNull();
+    expect(root.querySelector('.field-error')).toBeNull();
   });
 });

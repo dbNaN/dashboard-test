@@ -1,6 +1,15 @@
-import { Component, DestroyRef, inject, input, output, signal } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  DestroyRef,
+  inject,
+  Injector,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { form, FormField, min, required } from '@angular/forms/signals';
+import { form, FormField, min, required, type ReadonlyFieldState } from '@angular/forms/signals';
 import { finalize } from 'rxjs';
 import { ToastSuccessMessage } from '../../core/constants/constants';
 import { DashboardFacade } from '../../dashboard/dashboard.facade';
@@ -16,6 +25,7 @@ import { ToastService } from '../../shared/toast.service';
 })
 export class AddProduct {
   destroyRef = inject(DestroyRef);
+  readonly injector = inject(Injector);
   toastService = inject(ToastService);
   // La Facade gestisce salvataggio e aggiornamento della lista.
   catalog = inject(DashboardFacade);
@@ -23,7 +33,7 @@ export class AddProduct {
   employees = input.required<readonly string[]>();
   saved = output<void>();
   loading = signal<boolean>(false);
-  submit = signal<boolean>(false);
+  submit = signal(false);
   saveFailed = signal(false);
 
   private initialProduct = {
@@ -36,7 +46,7 @@ export class AddProduct {
   };
   private product = signal({ ...this.initialProduct });
 
-  protected productForm = form(this.product, (path) => {
+  productForm = form(this.product, (path) => {
     required(path.title);
     required(path.category);
     required(path.price);
@@ -46,25 +56,28 @@ export class AddProduct {
     required(path.reviews);
   });
 
-  protected onSubmit(event: Event): void {
+  onSubmit(event: Event): void {
     event.preventDefault();
     if (this.loading()) return;
 
     this.submit.set(true);
     this.saveFailed.set(false);
-    this.productForm().markAsTouched();
     const { reviews, price, ...product } = this.product();
-    if (!this.productForm().valid() || price === null) return;
+    if (!this.productForm().valid() || price === null) {
+      const formElement = event.currentTarget as HTMLFormElement | null;
+      afterNextRender(
+        () => formElement?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(),
+        { injector: this.injector },
+      );
+      return;
+    }
 
     this.loading.set(true);
     this.catalog
       .createProduct({ ...product, price, reviews: [reviews] })
       .pipe(
         takeUntilDestroyed(this.destroyRef),
-        finalize(() => {
-          this.submit.set(false);
-          this.loading.set(false);
-        }),
+        finalize(() => this.loading.set(false)),
       )
       .subscribe({
         next: () => {
@@ -81,5 +94,9 @@ export class AddProduct {
     this.productForm().reset({ ...this.initialProduct });
     this.submit.set(false);
     this.saveFailed.set(false);
+  }
+
+  showError(field: Pick<ReadonlyFieldState<unknown>, 'invalid' | 'touched'>): boolean {
+    return field.invalid() && (field.touched() || this.submit());
   }
 }

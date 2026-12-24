@@ -1,38 +1,108 @@
+@let titleError = showError(productForm.title());
+@let descriptionError = showError(productForm.description());
+@let priceError = showError(productForm.price());
+@let categoryError = showError(productForm.category());
+@let employeeError = showError(productForm.employee());
+@let reviewsError = showError(productForm.reviews());
+
 <form novalidate (submit)="onSubmit($event)">
   <div class="fields">
-    <label class="wide">
-      Titolo<span class="required" aria-hidden="true">*</span>
-      <input [formField]="productForm.title" />
-    </label>
-    <label class="wide">
-      Descrizione<span class="required" aria-hidden="true">*</span>
-      <textarea [formField]="productForm.description" rows="3"></textarea>
-    </label>
-    <label>
-      Prezzo (€)<span class="required" aria-hidden="true">*</span>
-      <input type="number" step="any" [formField]="productForm.price" />
-    </label>
-    <label class="wide">
-      Categoria<span class="required" aria-hidden="true">*</span>
-      <input [formField]="productForm.category" />
-    </label>
-    <label class="wide">
-      Dipendente<span class="required" aria-hidden="true">*</span>
-      <select [formField]="productForm.employee">
-        <option value="">Seleziona un dipendente</option>
-        @for (employee of employees(); track employee) {
-          <option [value]="employee">{{ employee }}</option>
-        }
-      </select>
-    </label>
-    <label class="wide">
-      Recensione<span class="required reviews" aria-hidden="true">*</span>
-      <textarea [formField]="productForm.reviews" rows="3"></textarea>
-    </label>
+    <div class="wide">
+      <label>
+        Titolo<span class="required" aria-hidden="true">*</span>
+        <input
+          [formField]="productForm.title"
+          [class.is-invalid]="titleError"
+          [attr.aria-invalid]="titleError ? 'true' : null"
+          [attr.aria-describedby]="titleError ? 'add-product-title-error' : null"
+        />
+      </label>
+      @if (titleError) {
+        <p id="add-product-title-error" class="field-error">Inserisci il titolo.</p>
+      }
+    </div>
+    <div class="wide">
+      <label>
+        Descrizione<span class="required" aria-hidden="true">*</span>
+        <textarea
+          [formField]="productForm.description"
+          rows="3"
+          [class.is-invalid]="descriptionError"
+          [attr.aria-invalid]="descriptionError ? 'true' : null"
+          [attr.aria-describedby]="descriptionError ? 'add-product-description-error' : null"
+        ></textarea>
+      </label>
+      @if (descriptionError) {
+        <p id="add-product-description-error" class="field-error">Inserisci la descrizione.</p>
+      }
+    </div>
+    <div>
+      <label>
+        Prezzo (€)<span class="required" aria-hidden="true">*</span>
+        <input
+          type="number"
+          step="any"
+          [formField]="productForm.price"
+          [class.is-invalid]="priceError"
+          [attr.aria-invalid]="priceError ? 'true' : null"
+          [attr.aria-describedby]="priceError ? 'add-product-price-error' : null"
+        />
+      </label>
+      @if (priceError) {
+        <p id="add-product-price-error" class="field-error">
+          Inserisci un prezzo maggiore o uguale a zero.
+        </p>
+      }
+    </div>
+    <div class="wide">
+      <label>
+        Categoria<span class="required" aria-hidden="true">*</span>
+        <input
+          [formField]="productForm.category"
+          [class.is-invalid]="categoryError"
+          [attr.aria-invalid]="categoryError ? 'true' : null"
+          [attr.aria-describedby]="categoryError ? 'add-product-category-error' : null"
+        />
+      </label>
+      @if (categoryError) {
+        <p id="add-product-category-error" class="field-error">Inserisci la categoria.</p>
+      }
+    </div>
+    <div class="wide">
+      <label>
+        Dipendente<span class="required" aria-hidden="true">*</span>
+        <select
+          [formField]="productForm.employee"
+          [class.is-invalid]="employeeError"
+          [attr.aria-invalid]="employeeError ? 'true' : null"
+          [attr.aria-describedby]="employeeError ? 'add-product-employee-error' : null"
+        >
+          <option value="">Seleziona un dipendente</option>
+          @for (employee of employees(); track employee) {
+            <option [value]="employee">{{ employee }}</option>
+          }
+        </select>
+      </label>
+      @if (employeeError) {
+        <p id="add-product-employee-error" class="field-error">Seleziona un dipendente.</p>
+      }
+    </div>
+    <div class="wide">
+      <label>
+        Recensione<span class="required reviews" aria-hidden="true">*</span>
+        <textarea
+          [formField]="productForm.reviews"
+          rows="3"
+          [class.is-invalid]="reviewsError"
+          [attr.aria-invalid]="reviewsError ? 'true' : null"
+          [attr.aria-describedby]="reviewsError ? 'add-product-reviews-error' : null"
+        ></textarea>
+      </label>
+      @if (reviewsError) {
+        <p id="add-product-reviews-error" class="field-error">Inserisci la recensione.</p>
+      }
+    </div>
   </div>
-  @if (productForm().invalid() && submit()) {
-    <p class="error" role="alert">Completa i campi obbligatori e inserisci un prezzo valido.</p>
-  }
   @if (saveFailed()) {
     <p class="error" role="alert">Non è stato possibile salvare il prodotto. Riprova.</p>
   }

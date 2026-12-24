@@ -83,8 +83,14 @@ describe('Dashboard', () => {
   it('valida il form e ricarica la lista dopo aver creato il prodotto', () => {
     cy.contains('button', 'Aggiungi prodotto').click();
     cy.get('dialog[open]').within(() => {
+      cy.get('.field-error').should('not.exist');
+      cy.contains('label', 'Titolo').find('input').focus().blur();
+      cy.contains('.field-error', 'Inserisci il titolo').should('be.visible');
+      cy.get('.field-error').should('have.length', 1);
+
       cy.contains('button', 'Salva prodotto').click();
       cy.contains('Completa i campi obbligatori').should('be.visible');
+      cy.focused().should('have.attr', 'aria-describedby', 'add-product-title-error');
       cy.contains('label', 'Titolo').find('input').type('Polenta');
       cy.contains('label', 'Descrizione').find('textarea').type('polenta di patate');
       cy.contains('label', 'Prezzo').find('input').type('2.5');
