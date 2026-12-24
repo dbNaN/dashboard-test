@@ -6,7 +6,7 @@ import { demoStore, prodotto } from '../testing/catalog.fixtures';
 import { appConfig } from './app.config';
 import { App } from './app';
 import { ProductsChart } from './dashboard/products-chart/products-chart';
-import { StoreService } from './products/store.service';
+import { PRODUCTS_DATA_SOURCE } from './products/products-data-source';
 
 describe('App e routing', () => {
   beforeEach(() => {
@@ -15,7 +15,7 @@ describe('App e routing', () => {
       providers: [
         ...appConfig.providers,
         {
-          provide: StoreService,
+          provide: PRODUCTS_DATA_SOURCE,
           useValue: {
             getStore: () => of(demoStore),
             getProducts: () => of({ items: [prodotto], total: 1 }),

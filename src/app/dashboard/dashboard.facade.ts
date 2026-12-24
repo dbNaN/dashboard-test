@@ -5,14 +5,14 @@ import { ToastErrorMessage } from '../core/constants/constants';
 import type { Page } from '../core/models/pagination';
 import type { Product } from '../core/models/product';
 import type { Store } from '../core/models/store';
-import { StoreService } from '../products/store.service';
+import { PRODUCTS_DATA_SOURCE } from '../products/products-data-source';
 import { LoaderService } from '../shared/loader.service';
 import { ToastService } from '../shared/toast.service';
 
 /** Mantiene il catalogo aggiornato e condivide la pagina corrente tra lista e grafico. */
 @Injectable()
 export class DashboardFacade {
-  private readonly api = inject(StoreService);
+  private readonly api = inject(PRODUCTS_DATA_SOURCE);
   private readonly loader = inject(LoaderService);
   private readonly toast = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);

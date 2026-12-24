@@ -1,6 +1,8 @@
 import type { Product } from '../../src/app/core/models/product';
+import { environment } from '../../src/environments/environments';
 
-const storePath = '/api/stores/ijpxNJLM732vm8AeajMR';
+const apiPath = new URL(environment.apiUrl).pathname.replace(/\/$/, '');
+const storePath = `${apiPath}/stores/${environment.storeId}`;
 const productsPath = `${storePath}/products`;
 
 function product(id: number, title: string): Product {
@@ -41,7 +43,7 @@ describe('Dashboard', () => {
     }).as('products');
     cy.intercept({ method: 'POST', pathname: productsPath }, (request) => {
       catalog = [{ id: 'new', data: request.body }, ...catalog];
-      request.reply({ statusCode: 201, body: {} });
+      request.reply({ statusCode: 201, headers: { 'content-type': 'text/plain' }, body: 'new' });
     }).as('create');
     cy.intercept({ method: 'DELETE', pathname: `${productsPath}/*` }, (request) => {
       const id = new URL(request.url).pathname.split('/').pop();
@@ -89,7 +91,7 @@ describe('Dashboard', () => {
       cy.get('.field-error').should('have.length', 1);
 
       cy.contains('button', 'Salva prodotto').click();
-      cy.contains('Completa i campi obbligatori').should('be.visible');
+      cy.get('.field-error').should('have.length', 6);
       cy.focused().should('have.attr', 'aria-describedby', 'add-product-title-error');
       cy.contains('label', 'Titolo').find('input').type('Polenta');
       cy.contains('label', 'Descrizione').find('textarea').type('polenta di patate');
