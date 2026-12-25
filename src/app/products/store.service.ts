@@ -32,6 +32,6 @@ export class StoreService implements ProductsDataSource {
   }
 
   deleteProduct(id: string): Observable<void> {
-    return this.apiService.delete(`${this.productsPath}/${id}`);
+    return this.apiService.delete(`${this.productsPath}/${id}`).pipe(map(() => undefined));
   }
 }
