@@ -1,18 +1,18 @@
-import { Injectable } from '@angular/core';
-import { BehaviorSubject } from 'rxjs';
-import { ToastMessage } from '../core/models/toast-message';
+import { Injectable, signal } from '@angular/core';
+import type { ToastMessage } from '../core/models/toast-message';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ToastService {
-  private toastSubject = new BehaviorSubject<ToastMessage | null>(null);
-  toast$ = this.toastSubject.asObservable();
+  readonly currentToast = signal<ToastMessage | null>(null);
 
-  show(message: string, type: 'success' | 'error' = 'success') {
-    this.toastSubject.next({ text: message, type });
+  readonly toast = this.currentToast.asReadonly();
+
+  show(message: string, type: ToastMessage['type'] = 'success'): void {
+    this.currentToast.set({ text: message, type });
     setTimeout(() => {
-      this.toastSubject.next(null);
+      this.currentToast.set(null);
     }, 3000);
   }
 }
