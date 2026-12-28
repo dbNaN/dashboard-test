@@ -61,7 +61,7 @@ describe('Dashboard', () => {
 
     expect(getProducts).toHaveBeenLastCalledWith(2, 10);
     expect(paginator.page()).toBe(2);
-    expect(root.querySelector('.products')?.textContent).toContain(zuppa.data.title);
+    expect(root.querySelector('.products')?.textContent).toContain(zuppa.title);
     expect(chart.products()).toEqual([zuppa]);
   });
 
@@ -71,8 +71,8 @@ describe('Dashboard', () => {
     fixture.detectChanges();
     const dialog = root.querySelector<HTMLDialogElement>('dialog[open]')!;
 
-    expect(dialog.getAttribute('aria-label')).toBe(prodotto.data.title);
-    expect(dialog.textContent).toContain(prodotto.data.description);
+    expect(dialog.getAttribute('aria-label')).toBe(prodotto.title);
+    expect(dialog.textContent).toContain(prodotto.description);
 
     dialog.querySelector<HTMLButtonElement>('[aria-label="Chiudi"]')!.click();
     fixture.detectChanges();

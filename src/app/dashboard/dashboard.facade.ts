@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize, switchMap, tap, type Observable } from 'rxjs';
 import { ToastErrorMessage } from '../core/constants/constants';
 import type { Page } from '../core/models/pagination';
-import type { Product } from '../core/models/product';
+import type { NewProduct, Product } from '../core/models/product';
 import type { Store } from '../core/models/store';
 import { PRODUCTS_DATA_SOURCE } from '../products/products-data-source';
 import { LoaderService } from '../shared/loader.service';
@@ -37,8 +37,8 @@ export class DashboardFacade {
     this.loadProducts(page);
   }
 
-  createProduct(data: Product['data']): Observable<void> {
-    return this.api.createProduct(data).pipe(tap(() => this.loadPage(1)));
+  createProduct(product: NewProduct): Observable<void> {
+    return this.api.createProduct(product).pipe(tap(() => this.loadPage(1)));
   }
 
   deleteProduct(id: string): Observable<void> {

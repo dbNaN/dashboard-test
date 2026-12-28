@@ -15,7 +15,7 @@ export class ProductsChart {
   counts = computed(() => {
     const totals = new Map<string, number>();
     for (const product of this.products()) {
-      totals.set(product.data.category, (totals.get(product.data.category) ?? 0) + 1);
+      totals.set(product.category, (totals.get(product.category) ?? 0) + 1);
     }
     return totals;
   });

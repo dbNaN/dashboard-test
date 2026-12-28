@@ -38,10 +38,10 @@ export class AddProduct {
   private initialProduct = {
     title: '',
     category: '',
-    price: null,
+    price: null as number | null,
     employee: '',
     description: '',
-    reviews: '',
+    review: '',
   };
   private product = signal({ ...this.initialProduct });
 
@@ -52,7 +52,7 @@ export class AddProduct {
     min(path.price, 0);
     required(path.employee);
     required(path.description);
-    required(path.reviews);
+    required(path.review);
   });
 
   onSubmit(event: Event): void {
@@ -61,7 +61,7 @@ export class AddProduct {
 
     this.submit.set(true);
     this.saveFailed.set(false);
-    const { reviews, price, ...product } = this.product();
+    const { price, ...product } = this.product();
     if (!this.productForm().valid() || price === null) {
       const formElement = event.currentTarget as HTMLFormElement | null;
       afterNextRender(
@@ -73,7 +73,7 @@ export class AddProduct {
 
     this.loading.set(true);
     this.catalog
-      .createProduct({ ...product, price, reviews: [reviews] })
+      .createProduct({ ...product, price })
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         finalize(() => this.loading.set(false)),

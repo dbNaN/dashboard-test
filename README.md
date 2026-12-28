@@ -2,6 +2,12 @@
 
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
 
+## Design pattern della dashboard
+
+- [Adapter](https://refactoring.guru/design-patterns/adapter): `StoreService` implementa `ProductsDataSource` usando il client generico `ApiService`. Delega le conversioni a `src/app/products/product.adapter.ts`, così la Facade, i componenti e le strategie non dipendono dai DTO del backend.
+  - **Lettura:** `ProductAdapter.toPage` trasforma `{ list, length }` in `{ items, total }`. Per ogni `ProductDto`, `toProduct` porta i campi di `data` al livello di `id` e normalizza dipendente, descrizione e recensioni mancanti rispettivamente in `null`, `''` e `[]`.
+  - **Creazione:** il form produce un `NewProduct` con una sola `review`. `toCreatePayload` costruisce il corpo della POST senza `id` né contenitore `data` e converte la recensione in `reviews: [review]`.
+
 ## Development server
 
 To start a local development server, run:

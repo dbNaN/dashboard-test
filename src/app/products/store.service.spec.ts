@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../environments/environments';
-import { demoStore, prodotto } from '../../testing/catalog.fixtures';
+import { demoStore, nuovoProdotto, zuppa } from '../../testing/catalog.fixtures';
 import { StoreService } from './store.service';
 
 const storeUrl = `${environment.apiUrl}/stores/${environment.storeId}`;
@@ -29,17 +29,25 @@ describe('StoreService', () => {
     await expect(storeResult).resolves.toEqual(demoStore);
 
     const productsResult = firstValueFrom(store.getProducts(2, 10));
-    http
-      .expectOne({ method: 'GET', url: `${productsUrl}?page=2&elements=10` })
-      .flush({ list: [prodotto], length: 11 });
-    await expect(productsResult).resolves.toEqual({ items: [prodotto], total: 11 });
+    http.expectOne({ method: 'GET', url: `${productsUrl}?page=2&elements=10` }).flush({
+      list: [{ id: '11', data: { title: 'Zuppa di patate', price: 2, category: 'Zuppe' } }],
+      length: 11,
+    });
+    await expect(productsResult).resolves.toEqual({ items: [zuppa], total: 11 });
   });
 
   it("invia il prodotto in JSON e accetta l'ID come testo", async () => {
-    const result = firstValueFrom(store.createProduct(prodotto.data));
+    const result = firstValueFrom(store.createProduct(nuovoProdotto));
     const request = http.expectOne({ method: 'POST', url: productsUrl });
 
-    expect(request.request.body).toEqual(prodotto.data);
+    expect(request.request.body).toEqual({
+      title: 'Torta',
+      category: 'Torte',
+      price: 4.5,
+      employee: 'Aldo',
+      description: 'Torta dolce',
+      reviews: ['Buona da mangiare'],
+    });
     expect(request.request.responseType).toBe('text');
     request.flush('id-prodotto-123', { status: 201, statusText: 'Created' });
 
@@ -47,7 +55,7 @@ describe('StoreService', () => {
   });
 
   it("propaga l'errore HTTP se la creazione fallisce", async () => {
-    const result = firstValueFrom(store.createProduct(prodotto.data));
+    const result = firstValueFrom(store.createProduct(nuovoProdotto));
     const request = http.expectOne({ method: 'POST', url: productsUrl });
     request.flush('Creazione non riuscita', { status: 500, statusText: 'Server Error' });
 

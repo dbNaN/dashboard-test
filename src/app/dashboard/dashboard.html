@@ -23,7 +23,7 @@
 </main>
 <app-modal
   #detailModal
-  [title]="detailProduct()?.data?.title ?? 'Dettaglio prodotto'"
+  [title]="detailProduct()?.title ?? 'Dettaglio prodotto'"
   (closed)="reset()"
 >
   @if (detailProduct(); as product) {

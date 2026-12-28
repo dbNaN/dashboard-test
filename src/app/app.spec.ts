@@ -41,7 +41,7 @@ describe('App e routing', () => {
     expect(TestBed.inject(Router).url).toBe('/dashboard');
     expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toContain(demoStore.name);
     expect(harness.routeNativeElement?.querySelector('.products')?.textContent).toContain(
-      prodotto.data.title,
+      prodotto.title,
     );
   });
 });

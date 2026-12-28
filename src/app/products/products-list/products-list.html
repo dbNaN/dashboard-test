@@ -15,20 +15,20 @@
     @for (product of products(); track product.id) {
       <li class="product">
         <div class="product-body">
-          <span class="category" [attr.data-category]="product.data.category">{{
-            product.data.category
+          <span class="category" [attr.data-category]="product.category">{{
+            product.category
           }}</span>
           <h3>
             <button type="button" class="product-title" (click)="selectedProduct.emit(product.id)">
-              {{ product.data.title }}
+              {{ product.title }}
             </button>
           </h3>
-          <p>{{ product.data.description }}</p>
+          <p>{{ product.description }}</p>
         </div>
         <button
           class="remove"
           type="button"
-          [attr.aria-label]="'Elimina ' + product.data.title"
+          [attr.aria-label]="'Elimina ' + product.title"
           (click)="remove(product.id)"
         >
           Elimina

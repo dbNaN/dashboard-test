@@ -1,6 +1,6 @@
-import { Product } from './product';
+import type { ProductDto } from './product-dto';
 
 export interface ProductsPageDto {
-  list: Product[];
+  list: ProductDto[];
   length: number;
 }

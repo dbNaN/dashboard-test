@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { of, Subject, throwError } from 'rxjs';
-import { demoStore, zuppa, prodotto } from '../../testing/catalog.fixtures';
+import { demoStore, nuovoProdotto, zuppa, prodotto } from '../../testing/catalog.fixtures';
 import { ToastErrorMessage } from '../core/constants/constants';
 import type { Page } from '../core/models/pagination';
 import type { Product } from '../core/models/product';
@@ -110,8 +110,8 @@ describe('DashboardFacade', () => {
     api.createProduct.mockReturnValueOnce(response);
     facade.loadPage(2);
 
-    facade.createProduct(prodotto.data).subscribe();
-    expect(api.createProduct).toHaveBeenCalledExactlyOnceWith(prodotto.data);
+    facade.createProduct(nuovoProdotto).subscribe();
+    expect(api.createProduct).toHaveBeenCalledExactlyOnceWith(nuovoProdotto);
     expect(api.getProducts).toHaveBeenCalledTimes(1);
 
     response.next();
@@ -129,7 +129,7 @@ describe('DashboardFacade', () => {
     const onError = vi.fn();
     api.createProduct.mockReturnValueOnce(throwError(() => failure));
 
-    facade.createProduct(prodotto.data).subscribe({ error: onError });
+    facade.createProduct(nuovoProdotto).subscribe({ error: onError });
 
     expect(onError).toHaveBeenCalledExactlyOnceWith(failure);
     expect(api.getProducts).not.toHaveBeenCalled();

@@ -1,23 +1,23 @@
 <div class="product-details">
   @if (product(); as product) {
-    <p>{{ product.data.description }}</p>
+    <p>{{ product.description }}</p>
     <dl class="details">
       <div>
         <dt>Prezzo</dt>
-        <dd>{{ product.data.price }}</dd>
+        <dd>{{ product.price }}</dd>
       </div>
       <div>
         <dt>Categoria</dt>
-        <dd>{{ product.data.category }}</dd>
+        <dd>{{ product.category }}</dd>
       </div>
       <div>
         <dt>Dipendente</dt>
-        <dd>{{ product.data.employee }}</dd>
+        <dd>{{ product.employee ?? 'Non assegnato' }}</dd>
       </div>
     </dl>
     <h3>Recensioni</h3>
     <ul class="reviews">
-      @for (review of product.data.reviews; track $index) {
+      @for (review of product.reviews; track $index) {
         <li>{{ review }}</li>
       } @empty {
         <li>Nessuna recensione.</li>

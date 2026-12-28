@@ -36,7 +36,7 @@ describe('ProductsList', () => {
     fixture.componentInstance.removeProduct.subscribe(removed);
 
     root.querySelector<HTMLButtonElement>('.product-title')!.click();
-    root.querySelector<HTMLButtonElement>(`[aria-label="Elimina ${zuppa.data.title}"]`)!.click();
+    root.querySelector<HTMLButtonElement>(`[aria-label="Elimina ${zuppa.title}"]`)!.click();
 
     expect(selected).toHaveBeenCalledExactlyOnceWith(prodotto.id);
     expect(removed).toHaveBeenCalledExactlyOnceWith(zuppa.id);

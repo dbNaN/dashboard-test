@@ -127,7 +127,7 @@ describe('AddProduct', () => {
     fillValidForm();
     submit();
     expect(create).toHaveBeenCalledWith(
-      expect.objectContaining({ ...validProduct, reviews: ['Ottima'] }),
+      expect.objectContaining({ ...validProduct, review: 'Ottima' }),
     );
     expect(root.querySelector<HTMLButtonElement>('[type="submit"]')?.disabled).toBe(true);
     expect(saved).not.toHaveBeenCalled();

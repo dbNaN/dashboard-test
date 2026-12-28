@@ -30,7 +30,7 @@ function setup() {
 describe('RemoveProduct', () => {
   it('non elimina il prodotto se si annulla', () => {
     const { root, remove, cancelled, confirmed, cancelButton } = setup();
-    expect(root.textContent).toContain(prodotto.data.title);
+    expect(root.textContent).toContain(prodotto.title);
 
     cancelButton.click();
 

@@ -3,7 +3,7 @@
 @let priceError = showError(productForm.price());
 @let categoryError = showError(productForm.category());
 @let employeeError = showError(productForm.employee());
-@let reviewsError = showError(productForm.reviews());
+@let reviewsError = showError(productForm.review());
 
 <form novalidate (submit)="onSubmit($event)">
   <div class="fields">
@@ -91,7 +91,7 @@
       <label>
         Recensione<span class="required reviews" aria-hidden="true">*</span>
         <textarea
-          [formField]="productForm.reviews"
+          [formField]="productForm.review"
           rows="3"
           [class.is-invalid]="reviewsError"
           [attr.aria-invalid]="reviewsError ? 'true' : null"

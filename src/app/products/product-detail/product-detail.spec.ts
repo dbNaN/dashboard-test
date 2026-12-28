@@ -15,7 +15,7 @@ describe('ProductDetail', () => {
     const detail = setup(prodotto);
     const fields = Array.from(detail.querySelectorAll('dd'), (field) => field.textContent?.trim());
 
-    expect(detail.textContent).toContain(prodotto.data.description);
+    expect(detail.textContent).toContain(prodotto.description);
     expect(fields).toEqual(['4.5', 'Torte', 'Aldo']);
     expect(detail.querySelector('.reviews li')?.textContent).toContain('Buona da mangiare');
   });
@@ -23,6 +23,7 @@ describe('ProductDetail', () => {
   it('segnala quando non ci sono recensioni', () => {
     const detail = setup(zuppa);
 
+    expect(detail.textContent).toContain('Non assegnato');
     expect(detail.querySelector('.reviews')?.textContent).toContain('Nessuna recensione.');
   });
 });
