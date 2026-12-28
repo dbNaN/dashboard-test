@@ -1,11 +1,11 @@
-import type { Product } from '../../src/app/core/models/product';
+import type { ProductDataDto, ProductDto } from '../../src/app/core/models/product-dto';
 import { environment } from '../../src/environments/environments';
 
 const apiPath = new URL(environment.apiUrl).pathname.replace(/\/$/, '');
 const storePath = `${apiPath}/stores/${environment.storeId}`;
 const productsPath = `${storePath}/products`;
 
-function product(id: number, title: string): Product {
+function product(id: number, title: string): ProductDto {
   return {
     id: String(id),
     data: { title, price: 10, category: 'Dolci', description: 'Torta dolce' },
@@ -41,7 +41,7 @@ describe('Dashboard', () => {
       const start = (page - 1) * size;
       request.reply({ list: catalog.slice(start, start + size), length: catalog.length });
     }).as('products');
-    cy.intercept({ method: 'POST', pathname: productsPath }, (request) => {
+    cy.intercept<ProductDataDto>({ method: 'POST', pathname: productsPath }, (request) => {
       catalog = [{ id: 'new', data: request.body }, ...catalog];
       request.reply({ statusCode: 201, headers: { 'content-type': 'text/plain' }, body: 'new' });
     }).as('create');
