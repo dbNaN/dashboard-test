@@ -1,11 +1,10 @@
 import { Injectable, signal } from '@angular/core';
+
 import type { ToastMessage } from '../core/models/toast-message';
 
-@Injectable({
-  providedIn: 'root',
-})
+@Injectable({ providedIn: 'root' })
 export class ToastService {
-  readonly currentToast = signal<ToastMessage | null>(null);
+  private readonly currentToast = signal<ToastMessage | null>(null);
 
   readonly toast = this.currentToast.asReadonly();
 

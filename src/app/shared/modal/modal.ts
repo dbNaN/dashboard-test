@@ -1,22 +1,21 @@
-import { Component, ElementRef, input, output, viewChild } from '@angular/core';
+import { Component, type ElementRef, input, output, viewChild } from '@angular/core';
 
 @Component({
-  imports: [],
   selector: 'app-modal',
-  styleUrl: './modal.scss',
   templateUrl: './modal.html',
-  standalone: true,
+  styleUrl: './modal.scss',
 })
-export class ModalComponent {
-  title = input.required<string>();
-  closed = output<void>();
-  dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+export class Modal {
+  readonly title = input.required<string>();
+  readonly closed = output<void>();
 
-  open() {
+  private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+
+  open(): void {
     this.dialog().nativeElement.showModal();
   }
 
-  close() {
+  close(): void {
     this.dialog().nativeElement.close();
   }
 }

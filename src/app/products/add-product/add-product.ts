@@ -11,31 +11,31 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { form, FormField, min, required, type ReadonlyFieldState } from '@angular/forms/signals';
 import { finalize } from 'rxjs';
+
 import { ToastSuccessMessage } from '../../core/constants/constants';
 import { DashboardFacade } from '../../dashboard/dashboard.facade';
-import { LoaderService } from '../../shared/loader.service';
 import { ToastService } from '../../shared/toast.service';
 
 @Component({
-  imports: [FormField],
   selector: 'app-add-product',
-  styleUrl: './add-product.scss',
+  imports: [FormField],
   templateUrl: './add-product.html',
-  standalone: true,
+  styleUrl: './add-product.scss',
 })
 export class AddProduct {
-  destroyRef = inject(DestroyRef);
-  readonly injector = inject(Injector);
-  toastService = inject(ToastService);
-  catalog = inject(DashboardFacade);
-  loaderService = inject(LoaderService);
-  employees = input.required<readonly string[]>();
-  saved = output<void>();
-  loading = signal<boolean>(false);
-  submit = signal(false);
-  saveFailed = signal(false);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly injector = inject(Injector);
+  private readonly toastService = inject(ToastService);
+  private readonly catalog = inject(DashboardFacade);
 
-  private initialProduct = {
+  readonly employees = input.required<readonly string[]>();
+  readonly saved = output<void>();
+
+  readonly loading = signal(false);
+  readonly submit = signal(false);
+  readonly saveFailed = signal(false);
+
+  private readonly initialProduct = {
     title: '',
     category: '',
     price: null as number | null,
@@ -43,9 +43,9 @@ export class AddProduct {
     description: '',
     review: '',
   };
-  private product = signal({ ...this.initialProduct });
+  private readonly product = signal({ ...this.initialProduct });
 
-  productForm = form(this.product, (path) => {
+  readonly productForm = form(this.product, (path) => {
     required(path.title);
     required(path.category);
     required(path.price);

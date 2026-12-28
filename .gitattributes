@@ -1,0 +1,6 @@
+.editorconfig text eol=lf
+.prettierrc text eol=lf
+eslint.config.js text eol=lf
+*.ts text eol=lf
+*.html text eol=lf
+*.scss text eol=lf

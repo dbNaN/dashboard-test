@@ -7,6 +7,7 @@ export class LoaderService {
   show(): void {
     this.isLoading.set(true);
   }
+
   hide(): void {
     this.isLoading.set(false);
   }

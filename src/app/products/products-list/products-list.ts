@@ -1,22 +1,23 @@
 import { Component, computed, input, output, signal } from '@angular/core';
+
 import type { Product } from '../../core/models/product';
 
-type layoutType = 'panel' | 'grid';
+type LayoutType = 'panel' | 'grid';
 
 @Component({
   selector: 'app-products-list',
-  styleUrl: './products-list.scss',
   templateUrl: './products-list.html',
-  standalone: true,
+  styleUrl: './products-list.scss',
 })
 export class ProductsList {
   readonly products = input.required<readonly Product[]>();
-  selectedProduct = output<string>();
-  removeProduct = output<string>();
-  layout = signal<layoutType>('panel');
-  isLayoutPanel = computed(() => this.layout() === 'panel');
+  readonly selectedProduct = output<string>();
+  readonly removeProduct = output<string>();
 
-  setLayout(layout: layoutType): void {
+  private readonly layout = signal<LayoutType>('panel');
+  readonly isLayoutPanel = computed(() => this.layout() === 'panel');
+
+  setLayout(layout: LayoutType): void {
     this.layout.set(layout);
   }
 

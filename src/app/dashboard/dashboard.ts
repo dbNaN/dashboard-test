@@ -1,38 +1,39 @@
 import { Component, computed, inject, signal, type OnInit } from '@angular/core';
+
 import { AddProduct } from '../products/add-product/add-product';
 import { ProductDetail } from '../products/product-detail/product-detail';
 import { ProductsList } from '../products/products-list/products-list';
 import { RemoveProduct } from '../products/remove-product/remove-product';
-import { ModalComponent } from '../shared/modal/modal';
+import { Modal } from '../shared/modal/modal';
 import { Pagination } from '../shared/pagination/pagination';
 import { DashboardFacade } from './dashboard.facade';
 import { ProductsChart } from './products-chart/products-chart';
 
 @Component({
+  selector: 'app-dashboard',
   imports: [
     ProductsList,
     ProductsChart,
-    ModalComponent,
+    Modal,
     ProductDetail,
     AddProduct,
     RemoveProduct,
     Pagination,
   ],
-  providers: [DashboardFacade],
-  selector: 'app-dashboard',
-  styleUrl: './dashboard.scss',
   templateUrl: './dashboard.html',
-  standalone: true,
+  styleUrl: './dashboard.scss',
+  providers: [DashboardFacade],
 })
 export class Dashboard implements OnInit {
-  catalog = inject(DashboardFacade);
-  detailId = signal<string | null>(null);
-  removalId = signal<string | null>(null);
+  protected readonly catalog = inject(DashboardFacade);
 
-  detailProduct = computed(() =>
+  private readonly detailId = signal<string | null>(null);
+  private readonly removalId = signal<string | null>(null);
+
+  readonly detailProduct = computed(() =>
     this.catalog.products().find((product) => product.id === this.detailId()),
   );
-  removalProduct = computed(() =>
+  readonly removalProduct = computed(() =>
     this.catalog.products().find((product) => product.id === this.removalId()),
   );
 
@@ -40,12 +41,12 @@ export class Dashboard implements OnInit {
     this.catalog.init();
   }
 
-  openProductDetailsModal(id: string, modal: ModalComponent): void {
+  openProductDetailsModal(id: string, modal: Modal): void {
     this.detailId.set(id);
     modal.open();
   }
 
-  openRemoveProductModal(id: string, modal: ModalComponent): void {
+  openRemoveProductModal(id: string, modal: Modal): void {
     if (this.catalog.loading()) return;
 
     this.removalId.set(id);

@@ -1,4 +1,6 @@
 {
+  "$schema": "https://json.schemastore.org/prettierrc",
+  "endOfLine": "lf",
   "printWidth": 100,
   "singleQuote": true,
   "overrides": [

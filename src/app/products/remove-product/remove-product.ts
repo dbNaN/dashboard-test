@@ -1,27 +1,28 @@
 import { Component, DestroyRef, inject, input, output, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { finalize } from 'rxjs';
+
+import { ToastSuccessMessage } from '../../core/constants/constants';
 import type { Product } from '../../core/models/product';
 import { DashboardFacade } from '../../dashboard/dashboard.facade';
 import { ToastService } from '../../shared/toast.service';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { finalize } from 'rxjs';
-import { ToastSuccessMessage } from '../../core/constants/constants';
 
 @Component({
   selector: 'app-remove-product',
-  styleUrl: './remove-product.scss',
   templateUrl: './remove-product.html',
-  standalone: true,
+  styleUrl: './remove-product.scss',
 })
 export class RemoveProduct {
-  catalog = inject(DashboardFacade);
-  toastService = inject(ToastService);
-  destroyRef = inject(DestroyRef);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly toastService = inject(ToastService);
+  private readonly catalog = inject(DashboardFacade);
 
-  product = input.required<Product>();
-  cancelled = output<void>();
-  confirmed = output<string>();
-  loading = signal<boolean>(false);
-  removalFailed = signal(false);
+  readonly product = input.required<Product>();
+  readonly cancelled = output<void>();
+  readonly confirmed = output<string>();
+
+  readonly loading = signal(false);
+  readonly removalFailed = signal(false);
 
   cancel(): void {
     this.cancelled.emit();

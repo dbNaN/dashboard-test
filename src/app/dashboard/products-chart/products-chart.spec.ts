@@ -7,11 +7,13 @@ import { zuppa, prodotto } from '../../../testing/catalog.fixtures';
 import type { Product } from '../../core/models/product';
 import { ProductsChart } from './products-chart';
 
+// Il mock deve usare lo stesso selettore di ng2-charts.
+// eslint-disable-next-line @angular-eslint/directive-selector
 @Directive({ selector: 'canvas[baseChart]' })
 class ChartTestDirective {
-  type = input.required<'pie'>();
-  data = input.required<ChartData<'pie'>>();
-  options = input.required<ChartOptions<'pie'>>();
+  readonly type = input.required<'pie'>();
+  readonly data = input.required<ChartData<'pie'>>();
+  readonly options = input.required<ChartOptions<'pie'>>();
 }
 
 function setup(products: Product[]) {

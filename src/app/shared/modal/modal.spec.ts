@@ -1,15 +1,16 @@
 import { TestBed } from '@angular/core/testing';
-import { ModalComponent } from './modal';
+
+import { Modal } from './modal';
 
 function setup() {
-  const fixture = TestBed.createComponent(ModalComponent);
+  const fixture = TestBed.createComponent(Modal);
   fixture.componentRef.setInput('title', 'Dettaglio prodotto');
   fixture.detectChanges();
   const dialog = (fixture.nativeElement as HTMLElement).querySelector('dialog')!;
   return { modal: fixture.componentInstance, dialog };
 }
 
-describe('ModalComponent', () => {
+describe('Modal', () => {
   it('usa il titolo anche come nome accessibile', () => {
     const { dialog } = setup();
 
@@ -22,14 +23,16 @@ describe('ModalComponent', () => {
     const onClosed = vi.fn();
     modal.closed.subscribe(onClosed);
 
-    dialog.showModal = vi.fn();
-    dialog.close = vi.fn(() => dialog.dispatchEvent(new Event('close')));
+    const showModal = vi.fn();
+    const close = vi.fn(() => dialog.dispatchEvent(new Event('close')));
+    dialog.showModal = showModal;
+    dialog.close = close;
 
     modal.open();
     modal.close();
 
-    expect(dialog.showModal).toHaveBeenCalledOnce();
-    expect(dialog.close).toHaveBeenCalledOnce();
+    expect(showModal).toHaveBeenCalledOnce();
+    expect(close).toHaveBeenCalledOnce();
     expect(onClosed).toHaveBeenCalledOnce();
   });
 });

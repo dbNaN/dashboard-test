@@ -1,12 +1,12 @@
 import { Component, input } from '@angular/core';
 
+import type { Product } from '../../core/models/product';
+
 @Component({
-  imports: [],
   selector: 'app-product-detail',
-  styleUrl: './product-detail.scss',
   templateUrl: './product-detail.html',
-  standalone: true,
+  styleUrl: './product-detail.scss',
 })
 export class ProductDetail {
-  readonly product = input.required<any>();
+  readonly product = input.required<Product>();
 }

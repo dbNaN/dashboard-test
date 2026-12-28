@@ -4,7 +4,8 @@ This project was generated using [Angular CLI](https://github.com/angular/angula
 
 ## Design pattern della dashboard
 
-- [Adapter](https://refactoring.guru/design-patterns/adapter): `StoreService` implementa `ProductsDataSource` usando il client generico `ApiService`. Delega le conversioni a `src/app/products/product.adapter.ts`, così la Facade, i componenti e le strategie non dipendono dai DTO del backend.
+- [Facade](https://refactoring.guru/design-patterns/facade): `src/app/dashboard/dashboard.facade.ts` espone alla UI i dati del catalogo tramite Signals e gestisce letture, scritture, aggiornamento della pagina, caricamento ed errori. I componenti non conoscono la sorgente dati.
+- [Adapter](https://refactoring.guru/design-patterns/adapter): `StoreService` implementa `ProductsDataSource` usando il client generico `ApiService`. Delega le conversioni a `src/app/products/product.adapter.ts`, così la Facade e i componenti non dipendono dai DTO del backend.
   - **Lettura:** `ProductAdapter.toPage` trasforma `{ list, length }` in `{ items, total }`. Per ogni `ProductDto`, `toProduct` porta i campi di `data` al livello di `id` e normalizza dipendente, descrizione e recensioni mancanti rispettivamente in `null`, `''` e `[]`.
   - **Creazione:** il form produce un `NewProduct` con una sola `review`. `toCreatePayload` costruisce il corpo della POST senza `id` né contenitore `data` e converte la recensione in `reviews: [review]`.
 

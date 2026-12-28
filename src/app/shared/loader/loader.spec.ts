@@ -1,15 +1,16 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { LoaderService } from '../loader.service';
-import { LoaderComponent } from './loader';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
 
-describe('LoaderComponent', () => {
-  let component: LoaderComponent;
-  let fixture: ComponentFixture<LoaderComponent>;
+import { LoaderService } from '../loader.service';
+import { Loader } from './loader';
+
+describe('Loader', () => {
+  let component: Loader;
+  let fixture: ComponentFixture<Loader>;
   let loaderService: LoaderService;
   let root: HTMLElement;
 
   async function setup() {
-    fixture = TestBed.createComponent(LoaderComponent);
+    fixture = TestBed.createComponent(Loader);
     component = fixture.componentInstance;
     loaderService = TestBed.inject(LoaderService);
     root = fixture.nativeElement as HTMLElement;

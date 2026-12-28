@@ -1,5 +1,6 @@
 import { InjectionToken } from '@angular/core';
 import type { Observable } from 'rxjs';
+
 import type { Page } from '../core/models/pagination';
 import type { NewProduct, Product } from '../core/models/product';
 import type { Store } from '../core/models/store';

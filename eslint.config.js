@@ -11,8 +11,7 @@ module.exports = tseslint.config(
       eslint.configs.recommended,
       ...tseslint.configs.recommendedTypeChecked,
       ...angular.configs.tsRecommended,
-      // ⚠️ DEVE essere l'ULTIMO elemento: disattiva le regole
-      // ESLint che confliggono con Prettier
+      // Prettier va per ultimo per evitare conflitti con le regole di stile.
       prettierRecommended,
     ],
     processor: angular.processInlineTemplates,
@@ -23,7 +22,6 @@ module.exports = tseslint.config(
       },
     },
     rules: {
-      // ─── Angular Style Guide ───────────────────────────────
       '@angular-eslint/directive-selector': [
         'error',
         { type: 'attribute', prefix: 'app', style: 'camelCase' },
@@ -32,15 +30,15 @@ module.exports = tseslint.config(
         'error',
         { type: 'element', prefix: 'app', style: 'kebab-case' },
       ],
-      '@angular-eslint/component-class-suffix': 'error',
+      '@angular-eslint/prefer-standalone': 'error',
       '@angular-eslint/directive-class-suffix': 'error',
       '@angular-eslint/no-empty-lifecycle-method': 'error',
       '@angular-eslint/prefer-signals': 'error',
       '@angular-eslint/prefer-inject': 'error',
-      '@angular-eslint/use-injectable-provided-in': 'error',
+      // Le facade fornite dal componente non vanno registrate nel root injector.
+      '@angular-eslint/use-injectable-provided-in': ['error', { allowProvidedInNull: true }],
       '@angular-eslint/sort-keys-in-type-decorator': 'error',
 
-      // ─── TypeScript moderno ────────────────────────────────
       '@typescript-eslint/no-unused-vars': [
         'error',
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
@@ -49,13 +47,11 @@ module.exports = tseslint.config(
       '@typescript-eslint/consistent-type-imports': ['error', { prefer: 'type-imports' }],
       '@typescript-eslint/no-explicit-any': 'warn',
 
-      // ─── Extra ─────────────────────────────────────────────
       'no-console': ['warn', { allow: ['warn', 'error'] }],
       eqeqeq: ['error', 'smart'],
     },
   },
   {
-    // ─── Template HTML ───────────────────────────────────────
     files: ['**/*.html'],
     extends: [...angular.configs.templateRecommended, ...angular.configs.templateAccessibility],
     rules: {
@@ -65,7 +61,6 @@ module.exports = tseslint.config(
     },
   },
   {
-    // ─── Ignora artifact di build ────────────────────────────
     ignores: ['.angular/**', 'dist/**', 'node_modules/**', 'coverage/**'],
   },
 );

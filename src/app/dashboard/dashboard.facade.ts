@@ -1,6 +1,7 @@
 import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize, switchMap, tap, type Observable } from 'rxjs';
+
 import { ToastErrorMessage } from '../core/constants/constants';
 import type { Page } from '../core/models/pagination';
 import type { NewProduct, Product } from '../core/models/product';
@@ -10,7 +11,7 @@ import { LoaderService } from '../shared/loader.service';
 import { ToastService } from '../shared/toast.service';
 
 /** Mantiene il catalogo aggiornato e condivide la pagina corrente tra lista e grafico. */
-@Injectable()
+@Injectable({ providedIn: null })
 export class DashboardFacade {
   private readonly api = inject(PRODUCTS_DATA_SOURCE);
   private readonly loader = inject(LoaderService);
